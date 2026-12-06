@@ -6,6 +6,16 @@ import { MEDIA_TYPES } from '../../domain/mediaTypes.js'
 const extractData = (data) => data?.data || []
 
 export const mediaApi = {
+  async search(query, type = 'default') {
+    const response = await apiClient.get(
+      joinUrl(API_CONFIG.videoBase, 'api/media/search'),
+      { params: { q: query, type } },
+    )
+    return extractData(response.data).map((item) =>
+      normalizeMedia(item, item?.type || MEDIA_TYPES.VIDEO),
+    )
+  },
+
   async getVideos() {
     const response = await apiClient.get(
       joinUrl(API_CONFIG.videoBase, API_CONFIG.allVideoData),
