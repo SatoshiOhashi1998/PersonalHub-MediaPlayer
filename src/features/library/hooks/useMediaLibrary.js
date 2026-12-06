@@ -61,6 +61,12 @@ export function useMediaLibrary() {
           return
         }
 
+        if (query.trim()) {
+          const searchResults = await mediaApi.search(query.trim(), searchType)
+          if (!cancelled) setItems(searchResults)
+          return
+        }
+
         const [videos, audios] = await Promise.all([
           mediaApi.getVideos(),
           mediaApi.getAudios(),
@@ -112,8 +118,12 @@ export function useMediaLibrary() {
     const normalizedSelectedDirpath = selectedDirpath.toLocaleLowerCase()
 
     return items.filter((item) => {
-      const matchesQuery = (item.filetitle || '').toLocaleLowerCase().includes(normalizedQuery)
-      if (!matchesQuery) return false
+      // YouTube API検索は従来どおりフロント側でもタイトルを絞り込む。
+      // ローカルメディア検索はPersonalHub側でタイトル・チャンネル・タグを検索済み。
+      if (
+        searchType === MEDIA_TYPES.YOUTUBE &&
+        !(item.filetitle || '').toLocaleLowerCase().includes(normalizedQuery)
+      ) return false
 
       if (searchType === MEDIA_TYPES.VIDEO && item.type !== MEDIA_TYPES.VIDEO) return false
       if (searchType === MEDIA_TYPES.AUDIO && item.type !== MEDIA_TYPES.AUDIO) return false
