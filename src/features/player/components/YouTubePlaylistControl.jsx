@@ -4,7 +4,7 @@ import './YouTubePlaylistControl.css'
 
 export default function YouTubePlaylistControl({ media }) {
   const oauthCompleted = new URLSearchParams(window.location.search).get('youtube_oauth') === 'connected'
-  const [isOpen, setIsOpen] = useState(oauthCompleted)
+  const [isOpen, setIsOpen] = useState(false)
   const [connected, setConnected] = useState(false)
   const [playlists, setPlaylists] = useState([])
   const [selectedPlaylist, setSelectedPlaylist] = useState('')
