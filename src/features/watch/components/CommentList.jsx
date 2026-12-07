@@ -64,7 +64,7 @@ export default function CommentList({
                 </div>
                 <div className="comment-meta">
                   <small className={`comment-type ${isYouTube ? 'comment-type-youtube' : ''}`}>
-                    {isYouTube ? 'YouTube' : comment.media_type || 'ローカル'}
+                    {isYouTube ? 'YouTube' : 'ローカル'}
                   </small>
                   <small className="comment-date">
                     {comment.created_at ? new Date(comment.created_at).toLocaleString() : ''}
