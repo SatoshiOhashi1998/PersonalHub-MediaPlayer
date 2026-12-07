@@ -4,6 +4,43 @@ import { normalizeMedia } from '../../domain/media.js'
 import { MEDIA_TYPES } from '../../domain/mediaTypes.js'
 
 export const youtubeApi = {
+  async getPlaylistAuthStatus() {
+    const response = await apiClient.get(
+      joinUrl(API_CONFIG.youtubeBase, 'api/youtube/oauth/status'),
+    )
+    return response.data?.data || { connected: false }
+  },
+
+  async getPlaylists() {
+    const response = await apiClient.get(
+      joinUrl(API_CONFIG.youtubeBase, 'api/youtube/playlists'),
+    )
+    return response.data?.data || []
+  },
+
+  async addVideoToPlaylist(playlistId, videoId) {
+    const response = await apiClient.post(
+      joinUrl(
+        API_CONFIG.youtubeBase,
+        `api/youtube/playlists/${encodeURIComponent(playlistId)}/videos`,
+      ),
+      { video_id: videoId },
+    )
+    return response.data
+  },
+
+  disconnectPlaylistAccount() {
+    return apiClient.post(
+      joinUrl(API_CONFIG.youtubeBase, 'api/youtube/oauth/disconnect'),
+    )
+  },
+
+  startPlaylistAccountAuth() {
+    const next = `${window.location.pathname}${window.location.search}`
+    const url = joinUrl(API_CONFIG.youtubeBase, 'api/youtube/oauth/start')
+    window.location.assign(`${url}?next=${encodeURIComponent(next)}`)
+  },
+
   async search(query) {
     const response = await apiClient.get(
       joinUrl(API_CONFIG.youtubeBase, 'api/youtube/search'),
