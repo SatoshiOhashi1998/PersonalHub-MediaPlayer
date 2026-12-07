@@ -389,3 +389,33 @@
   opacity: .5;
   cursor: wait;
 }
+
+
+.comment-fetch-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.comment-fetch-button {
+  min-height: 38px;
+  padding: 8px 16px;
+  color: #fff;
+  background: var(--accent, #8b7cff);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.comment-fetch-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.comment-fetch-controls small {
+  color: var(--text-muted, #929bad);
+  font-size: .78rem;
+}
