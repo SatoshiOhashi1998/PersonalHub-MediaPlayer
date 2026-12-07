@@ -36,9 +36,9 @@ export const youtubeApi = {
   },
 
   startPlaylistAccountAuth() {
-    window.location.assign(
-      joinUrl(API_CONFIG.youtubeBase, 'api/youtube/oauth/start'),
-    )
+    const next = `${window.location.pathname}${window.location.search}`
+    const url = joinUrl(API_CONFIG.youtubeBase, 'api/youtube/oauth/start')
+    window.location.assign(`${url}?next=${encodeURIComponent(next)}`)
   },
 
   async search(query) {
