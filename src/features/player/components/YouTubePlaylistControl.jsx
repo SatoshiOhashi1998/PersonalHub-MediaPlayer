@@ -8,7 +8,11 @@ export default function YouTubePlaylistControl({ media }) {
   const [selectedPlaylist, setSelectedPlaylist] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(() => (
+    new URLSearchParams(window.location.search).get('youtube_oauth') === 'connected'
+      ? 'Googleアカウントと連携しました。'
+      : ''
+  ))
   const [error, setError] = useState('')
 
   useEffect(() => {
