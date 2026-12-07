@@ -8,10 +8,12 @@ export function useComments(mediaId, mediaType) {
   const [newComment, setNewComment] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [loadingYouTube, setLoadingYouTube] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState(null)
   const [sourceFilter, setSourceFilter] = useState('all')
   const [youtubeOrder, setYoutubeOrder] = useState('relevance')
+  const [youtubeLoaded, setYoutubeLoaded] = useState(false)
   const [nextPageToken, setNextPageToken] = useState(null)
   const [repliesByComment, setRepliesByComment] = useState({})
   const [expandedReplies, setExpandedReplies] = useState({})
@@ -40,40 +42,75 @@ export function useComments(mediaId, mediaType) {
       source: 'youtube',
       content: comment.text_display || comment.text_original || '',
       created_at: comment.published_at,
-      media_type: 'YouTube',
       reply_count: Number(comment.total_reply_count || 0),
     }))
     setYoutubeComments((current) => reset ? mapped : [...current, ...mapped])
     setNextPageToken(result.pagination?.next_page_token || null)
+    setYoutubeLoaded(true)
   }, [mediaId, isYouTube, youtubeOrder])
 
-  const fetchComments = useCallback(async () => {
-    if (!mediaId) return
-    setLoading(true)
-    setError(null)
-    try {
-      await fetchLocalComments()
-      if (isYouTube) await fetchYouTubeComments({ reset: true })
-    } catch (fetchError) {
-      console.error('コメント取得失敗:', fetchError)
-      setError('コメントの取得に失敗しました。')
-    } finally {
-      setLoading(false)
-    }
-  }, [mediaId, fetchLocalComments, fetchYouTubeComments, isYouTube])
-
+  // Local notes remain automatic. Public YouTube comments are fetched only
+  // after the user explicitly presses the fetch button.
   useEffect(() => {
     setComments([])
     setYoutubeComments([])
+    setYoutubeLoaded(false)
     setRepliesByComment({})
     setExpandedReplies({})
     setNextPageToken(null)
     setError(null)
-    fetchComments()
-  }, [fetchComments])
+
+    if (!mediaId) return
+    let cancelled = false
+    setLoading(true)
+    commentApi.list(mediaId)
+      .then((data) => {
+        if (!cancelled) {
+          setComments(data.map((comment) => ({
+            ...comment,
+            source: 'local',
+            content: comment.content,
+            created_at: comment.created_at,
+          })))
+        }
+      })
+      .catch((fetchError) => {
+        console.error('ローカルコメント取得失敗:', fetchError)
+        if (!cancelled) setError('ローカルコメントの取得に失敗しました。')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [mediaId])
+
+  // Changing sort order does not call the API. It clears the previous
+  // YouTube result and waits for an explicit fetch by the user.
+  useEffect(() => {
+    setYoutubeComments([])
+    setYoutubeLoaded(false)
+    setNextPageToken(null)
+    setRepliesByComment({})
+    setExpandedReplies({})
+  }, [youtubeOrder, mediaId])
+
+  const loadYouTubeComments = async () => {
+    if (loadingYouTube) return
+    setLoadingYouTube(true)
+    setError(null)
+    try {
+      await fetchYouTubeComments({ reset: true })
+    } catch (fetchError) {
+      console.error('YouTubeコメント取得失敗:', fetchError)
+      setError('YouTubeコメントの取得に失敗しました。')
+    } finally {
+      setLoadingYouTube(false)
+    }
+  }
 
   const loadMore = async () => {
-    if (!nextPageToken || loadingMore) return
+    if (!nextPageToken || loadingMore || !youtubeLoaded) return
     setLoadingMore(true)
     try {
       await fetchYouTubeComments({ reset: false, pageToken: nextPageToken })
@@ -165,6 +202,7 @@ export function useComments(mediaId, mediaType) {
     setNewComment,
     editingId,
     loading,
+    loadingYouTube,
     loadingMore,
     error,
     saveComment,
@@ -176,6 +214,8 @@ export function useComments(mediaId, mediaType) {
     youtubeOrder,
     setYoutubeOrder,
     isYouTube,
+    youtubeLoaded,
+    loadYouTubeComments,
     loadMore,
     hasMore: Boolean(nextPageToken),
     repliesByComment,
