@@ -6,6 +6,7 @@ import PlaybackControls from './PlaybackControls.jsx'
 import DownloadModal from '../../download/components/DownloadModal.jsx'
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock.js'
 import MiniPlayerControls from './MiniPlayerControls.jsx'
+import YouTubePlaylistControl from './YouTubePlaylistControl.jsx'
 
 export default function YouTubePlayer({ media, mode = 'watch' }) {
   const playerRef = useRef(null)
@@ -134,9 +135,12 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       <div className="youtube-player-title-row">
         <h3>YouTube再生中: {media.filetitle}</h3>
 
-        <button onClick={() => setIsDownloadOpen(true)}>
-          📥 ダウンロード
-        </button>
+        <div className="youtube-player-actions">
+          {mode === 'watch' && <YouTubePlaylistControl media={media} />}
+          <button onClick={() => setIsDownloadOpen(true)}>
+            📥 ダウンロード
+          </button>
+        </div>
       </div>
 
       <div
