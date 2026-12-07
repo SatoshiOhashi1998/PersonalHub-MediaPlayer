@@ -4,7 +4,6 @@ import { MEDIA_TYPES } from '../../../domain/mediaTypes.js'
 import PlayerShell from './PlayerShell.jsx'
 import HtmlMediaPlayer from './HtmlMediaPlayer.jsx'
 import YouTubePlayer from './YouTubePlayer.jsx'
-import YouTubePlaylistControl from './YouTubePlaylistControl.jsx'
 import './player.css'
 
 export default function UniversalPlayer() {
@@ -35,9 +34,6 @@ export default function UniversalPlayer() {
   return (
     <PlayerShell mode={mode}>
       {player}
-      {type === MEDIA_TYPES.YOUTUBE && mode === 'watch' && (
-        <YouTubePlaylistControl media={currentMedia} />
-      )}
     </PlayerShell>
   )
 }
