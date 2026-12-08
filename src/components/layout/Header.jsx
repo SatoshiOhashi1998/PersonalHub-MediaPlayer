@@ -101,6 +101,7 @@ export default function Header() {
         )}
       </form>
 
+      <button className="playlists-nav-button" onClick={() => navigate('/playlists')}>プレイリスト</button>
       <div className="header-spacer" />
     </header>
   )
