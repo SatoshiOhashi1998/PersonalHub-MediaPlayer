@@ -2,8 +2,10 @@ import { useState } from 'react'
 import SectionLoopControl from './SectionLoopControl.jsx'
 import SleepTimerControl from './SleepTimerControl.jsx'
 import PlayerControlPanel from './PlayerControlPanel.jsx'
+import AddToPlaylistButton from '../../playlists/components/AddToPlaylistButton.jsx'
 
 export default function PlaybackControls({
+  media,
   isLoop,
   toggleLoop,
   isSectionLoop,
@@ -58,6 +60,8 @@ export default function PlaybackControls({
         >
           💤 スリープタイマー
         </button>
+
+        {media && <AddToPlaylistButton media={media} compact />}
 
         {showFullscreen && (
           <button onClick={onFullscreen}>
