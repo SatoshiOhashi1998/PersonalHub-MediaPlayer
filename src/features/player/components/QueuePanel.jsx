@@ -53,20 +53,16 @@ export default function QueuePanel() {
         <ul>
           {items.map((media, index) => {
             const isCurrent = index === playlistPlayback.currentIndex
-            const isPlayed = index < playlistPlayback.currentIndex
             return (
               <li
                 key={`${media.type || 'video'}-${media.id || index}`}
-                className={isCurrent ? 'queue-item-current' : isPlayed ? 'queue-item-played' : 'queue-item-upcoming'}
+                className={isCurrent ? 'queue-item-current' : ''}
               >
                 <button
                   className="queue-item-title"
                   aria-current={isCurrent ? 'true' : undefined}
                   onClick={() => handlePlaylistSelect(media, index)}
                 >
-                  <span className="queue-item-status">
-                    {isCurrent ? '再生中' : isPlayed ? '再生済み' : '未再生'}
-                  </span>
                   {media.filetitle}
                 </button>
               </li>
