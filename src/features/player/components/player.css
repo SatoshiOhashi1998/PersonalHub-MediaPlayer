@@ -82,17 +82,5 @@
 .mini-player-controls button { padding: 7px 10px; border: 1px solid #3a4150; border-radius: 8px; background: #222835; color: #fff; cursor: pointer; }
 @media (max-width: 600px) { .player-shell-mini { right: 12px; bottom: 12px; } }
 
-/* Playlist playback status */
-.playlist-queue-panel li { align-items: stretch; }
-.playlist-queue-panel .queue-item-title {
-  display: flex; align-items: center; gap: 9px; white-space: normal;
-}
-.queue-item-status {
-  flex: 0 0 auto; min-width: 4.5em; padding: 3px 6px; border-radius: 6px;
-  background: #292f3b; color: #aeb6c5; font-size: 11px; text-align: center;
-}
+/* Playlist playback highlight: only the current item is emphasized. */
 .playlist-queue-panel .queue-item-current .queue-item-title { color: #c2b8ff; font-weight: 700; }
-.playlist-queue-panel .queue-item-current .queue-item-status { background: #493f75; color: #fff; }
-.playlist-queue-panel .queue-item-played .queue-item-title { color: #858d9c; }
-.playlist-queue-panel .queue-item-played .queue-item-status { background: #26372f; color: #9bc8aa; }
-.playlist-queue-panel .queue-item-upcoming .queue-item-status { background: #292f3b; color: #aeb6c5; }
