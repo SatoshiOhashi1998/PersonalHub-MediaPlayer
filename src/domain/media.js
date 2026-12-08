@@ -10,7 +10,7 @@ export const normalizeMedia = (item, fallbackType = DEFAULT_MEDIA_TYPE) => ({
 
 export const getMediaRoute = (media, playlistId = null) => {
   const type = normalizeMediaType(media?.type)
-  const id = encodeURIComponent(String(media?.id ?? ''))
+  const id = String(media?.id ?? '')
   const params = new URLSearchParams({ v: id, type })
   if (playlistId !== null && playlistId !== undefined && playlistId !== '') {
     params.set('playlist', String(playlistId))
