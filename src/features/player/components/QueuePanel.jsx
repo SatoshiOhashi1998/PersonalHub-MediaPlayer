@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePlaybackStore } from '../../../stores/playbackStore.js'
 import { useQueueStore } from '../../../stores/queueStore.js'
+import { usePlaylistPlaybackStore } from '../../../stores/playlistPlaybackStore.js'
 import { getMediaRoute } from '../../../domain/media.js'
 
 export default function QueuePanel() {
@@ -10,9 +11,8 @@ export default function QueuePanel() {
   const removeFromQueue = useQueueStore((state) => state.removeFromQueue)
   const reorderQueue = useQueueStore((state) => state.reorderQueue)
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
+  const playlistPlayback = usePlaylistPlaybackStore((state) => state)
   const [draggedIndex, setDraggedIndex] = useState(null)
-
-  if (queue.length === 0) return null
 
   const handleDragStart = (event, index) => {
     setDraggedIndex(index)
@@ -29,15 +29,51 @@ export default function QueuePanel() {
     event.preventDefault()
     const sourceIndex = Number(event.dataTransfer.getData('text/plain'))
     const actualSource = draggedIndex ?? sourceIndex
-
     if (!Number.isInteger(actualSource) || actualSource === targetIndex) {
       setDraggedIndex(null)
       return
     }
-
     reorderQueue(actualSource, targetIndex)
     setDraggedIndex(null)
   }
+
+  if (playlistPlayback.playlistId) {
+    const items = playlistPlayback.items
+    if (!items.length) return null
+
+    const handlePlaylistSelect = (media, index) => {
+      playlistPlayback.setCurrentIndex(index)
+      setCurrentMedia(media)
+      navigate(getMediaRoute(media, playlistPlayback.playlistId))
+    }
+
+    return (
+      <aside className="queue-panel playlist-queue-panel">
+        <h3>{playlistPlayback.playlistName || 'プレイリスト'} ({items.length})</h3>
+        <ul>
+          {items.map((media, index) => {
+            const isCurrent = index === playlistPlayback.currentIndex
+            return (
+              <li
+                key={`${media.type || 'video'}-${media.id || index}`}
+                className={isCurrent ? 'queue-item-current' : ''}
+              >
+                <button
+                  className="queue-item-title"
+                  aria-current={isCurrent ? 'true' : undefined}
+                  onClick={() => handlePlaylistSelect(media, index)}
+                >
+                  {media.filetitle}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </aside>
+    )
+  }
+
+  if (queue.length === 0) return null
 
   const handleSelect = (media, index) => {
     removeFromQueue(index)

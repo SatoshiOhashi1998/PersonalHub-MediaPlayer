@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { getMediaRoute } from '../../../domain/media.js'
+import AddToPlaylistButton from '../../playlists/components/AddToPlaylistButton.jsx'
 
 export default function MediaCard({ media, added, onSelect, onAddQueue }) {
   return (
@@ -21,6 +22,8 @@ export default function MediaCard({ media, added, onSelect, onAddQueue }) {
           <p className="dir-text">{media.dirpath || ''}</p>
         </div>
       </Link>
+
+      <AddToPlaylistButton media={media} compact />
 
       <button
         className={`add-queue-btn ${added ? 'added' : ''}`}

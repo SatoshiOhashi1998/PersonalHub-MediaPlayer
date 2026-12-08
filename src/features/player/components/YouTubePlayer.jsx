@@ -155,6 +155,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
 
       {mode === 'watch' && (
         <PlaybackControls
+          media={media}
           isLoop={controller.isLoop}
           toggleLoop={controller.toggleLoop}
           isSectionLoop={controller.isSectionLoop}
