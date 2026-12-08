@@ -7,7 +7,6 @@ import { normalizeMediaType } from '../../../domain/mediaTypes.js'
 import { useWatchMedia } from '../hooks/useWatchMedia.js'
 import { useComments } from '../hooks/useComments.js'
 import CommentSection from '../components/CommentSection.jsx'
-import AddToPlaylistButton from '../../playlists/components/AddToPlaylistButton.jsx'
 import './WatchPage.css'
 
 export default function WatchPage() {
@@ -75,14 +74,6 @@ export default function WatchPage() {
 
   return (
     <div className="watch-container">
-      {currentMedia && (
-        <div className="watch-media-actions">
-          <div className="watch-media-heading">
-            <h1>{currentMedia.filetitle}</h1>
-            <AddToPlaylistButton media={currentMedia} />
-          </div>
-        </div>
-      )}
       <CommentSection
         controller={comments}
         onTimestampClick={(seconds) => requestSeek(seconds)}
