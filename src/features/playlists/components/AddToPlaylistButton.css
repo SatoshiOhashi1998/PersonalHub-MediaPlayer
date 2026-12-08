@@ -19,3 +19,54 @@
   right: auto;
   left: 0;
 }
+
+
+/* Keep the add-to-playlist label on one line in both library cards and player controls. */
+.add-playlist-control {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.add-playlist-trigger {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.add-playlist-trigger > span {
+  white-space: nowrap;
+}
+
+.media-card .add-playlist-trigger {
+  min-width: 148px;
+}
+
+@media (max-width: 520px) {
+  .media-card .add-playlist-trigger {
+    min-width: 140px;
+  }
+}
+
+/* The dropdown floats over the page instead of increasing the player/control height. */
+.playback-control-bar .add-playlist-control {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.playback-control-bar .add-playlist-trigger {
+  min-width: max-content;
+  min-height: 36px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.playback-control-bar .add-playlist-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: auto;
+  z-index: 100;
+}
