@@ -54,7 +54,6 @@ export const mediaApi = {
     return normalizeMedia(response.data.data, MEDIA_TYPES.AUDIO)
   },
 
-  ,
   async getPlaylists() {
     const response = await apiClient.get(joinUrl(API_CONFIG.videoBase, 'api/media/playlists'))
     return extractData(response.data)
