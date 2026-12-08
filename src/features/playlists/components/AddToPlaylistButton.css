@@ -2,3 +2,20 @@
 .media-card .add-playlist-trigger{width:148px;height:34px;padding:0 8px;justify-content:center;box-sizing:border-box}
 .media-card .add-queue-btn{width:148px;height:34px;padding:0 8px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.media-card:hover .add-playlist-control,.media-card .add-playlist-control:focus-within{opacity:1;transform:none}.media-card .add-queue-btn{right:16px;top:60px}.media-card:hover .add-queue-btn{opacity:1}.media-card .add-playlist-menu{right:0}@media(max-width:520px){.media-card .add-playlist-control{opacity:1;transform:none;top:10px;right:10px}.media-card .add-playlist-trigger{width:140px;height:32px;padding:0 6px;justify-content:center;box-sizing:border-box;font-size:.68rem}
 .media-card .add-queue-btn{width:140px;height:32px;padding:0 6px;font-size:.68rem}.media-card .add-queue-btn{top:48px;right:10px;padding:7px 8px;font-size:.68rem}}
+
+/* Compact placement inside the playback control bar. */
+.playback-control-bar .add-playlist-control {
+  align-items: center;
+}
+
+.playback-control-bar .add-playlist-trigger {
+  min-height: 36px;
+  padding: 9px 13px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.playback-control-bar .add-playlist-menu {
+  right: auto;
+  left: 0;
+}
