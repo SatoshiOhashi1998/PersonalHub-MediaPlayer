@@ -10,6 +10,7 @@ export default function PlaylistsPage() {
   const navigate = useNavigate()
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
   const addToQueue = useQueueStore((state) => state.addToQueue)
+  const clearQueue = useQueueStore((state) => state.clearQueue)
   const [playlists, setPlaylists] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [playlist, setPlaylist] = useState(null)
@@ -146,6 +147,7 @@ export default function PlaylistsPage() {
 
   const playPlaylist = () => {
     if (!playlist?.items.length) return
+    clearQueue()
     playlist.items.slice(1).forEach((item) => addToQueue(item))
     playMedia(playlist.items[0])
   }
