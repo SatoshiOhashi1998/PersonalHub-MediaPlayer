@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { mediaApi } from '../../../services/api/mediaApi.js'
 import { usePlaybackStore } from '../../../stores/playbackStore.js'
+import { useQueueStore } from '../../../stores/queueStore.js'
 import { getMediaRoute } from '../../../domain/media.js'
 import './PlaylistsPage.css'
 
 export default function PlaylistsPage() {
   const navigate = useNavigate()
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
+  const addToQueue = useQueueStore((state) => state.addToQueue)
   const [playlists, setPlaylists] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [playlist, setPlaylist] = useState(null)
@@ -36,7 +38,15 @@ export default function PlaylistsPage() {
   }
 
   useEffect(() => {
-    loadPlaylists().catch((err) => setError(err.message || 'プレイリストを読み込めませんでした'))
+    mediaApi.getPlaylists().then(async (data) => {
+      setPlaylists(data)
+      if (data.length) {
+        const detail = await mediaApi.getPlaylist(data[0].id)
+        setSelectedId(data[0].id)
+        setPlaylist(detail)
+        setName(detail.name)
+      }
+    }).catch((err) => setError(err.message || 'プレイリストを読み込めませんでした'))
   }, [])
 
   const refreshSelected = async () => {
@@ -134,6 +144,12 @@ export default function PlaylistsPage() {
     navigate(getMediaRoute(media))
   }
 
+  const playPlaylist = () => {
+    if (!playlist?.items.length) return
+    playlist.items.slice(1).forEach((item) => addToQueue(item))
+    playMedia(playlist.items[0])
+  }
+
   return (
     <div className="playlists-page">
       <div className="playlists-heading">
@@ -165,7 +181,7 @@ export default function PlaylistsPage() {
               <button onClick={renamePlaylist}>名前を保存</button>
               <button className="playlist-danger" onClick={deletePlaylist}>削除</button>
             </div>
-            <h2>登録メディア ({playlist.items.length})</h2>
+            <div className="playlist-items-heading"><h2>登録メディア ({playlist.items.length})</h2><button disabled={!playlist.items.length} onClick={playPlaylist}>このプレイリストを再生</button></div>
             {playlist.items.length === 0 && <p className="playlist-muted">メディアを追加してください。</p>}
             <ul className="playlist-items">
               {playlist.items.map((item, index) => (
