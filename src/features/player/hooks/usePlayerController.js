@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { usePlaybackStore } from '../../../stores/playbackStore.js'
 import { useQueueStore } from '../../../stores/queueStore.js'
+import { usePlaylistPlaybackStore } from '../../../stores/playlistPlaybackStore.js'
 import { useSleepTimerStore } from '../../../stores/sleepTimerStore.js'
 import { MEDIA_TYPES, normalizeMediaType } from '../../../domain/mediaTypes.js'
+import { getMediaRoute } from '../../../domain/media.js'
 import { usePlaybackPersistence } from './usePlaybackPersistence.js'
 import { useSectionLoop } from './useSectionLoop.js'
 import { useSleepTimerFade } from './useSleepTimerFade.js'
@@ -22,6 +24,7 @@ export function usePlayerController({
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
   const seekRequest = usePlaybackStore((state) => state.seekRequest)
   const dequeueNext = useQueueStore((state) => state.dequeueNext)
+  const playlistPlayback = usePlaylistPlaybackStore((state) => state)
   const timerSeconds = useSleepTimerStore((state) => state.timerSeconds)
   const timerStartTime = useSleepTimerStore((state) => state.timerStartTime)
   const timerEndTime = useSleepTimerStore((state) => state.timerEndTime)
@@ -33,12 +36,11 @@ export function usePlayerController({
   const lastSeekTokenRef = useRef(null)
 
   const updatePlayingState = useCallback((value) => {
-  setIsPlaying(value)
-}, [])
+    setIsPlaying(value)
+  }, [])
 
   const togglePlay = useCallback(async () => {
     if (!ready || !adapterRef.current) return
-
     const adapter = adapterRef.current
 
     if (adapter.isPlaying()) {
@@ -56,13 +58,12 @@ export function usePlayerController({
   }, [adapterRef, ready])
 
   useEffect(() => {
-  if (!ready || !adapterRef.current) {
-    setIsPlaying(false)
-    return
-  }
-
-  setIsPlaying(adapterRef.current.isPlaying())
-}, [adapterRef, ready])
+    if (!ready || !adapterRef.current) {
+      setIsPlaying(false)
+      return
+    }
+    setIsPlaying(adapterRef.current.isPlaying())
+  }, [adapterRef, ready])
 
   useEffect(() => {
     isLoopRef.current = isLoop
@@ -77,6 +78,7 @@ export function usePlayerController({
       end: sectionLoop.endTime,
     }
   }, [sectionLoop.endTime, sectionLoop.isSectionLoop, sectionLoop.startTime])
+
   const skipRestore = Boolean(searchParams.get('t'))
 
   usePlaybackPersistence({
@@ -96,15 +98,12 @@ export function usePlayerController({
   })
 
   useEffect(() => {
-    if (timerSeconds === 0 && adapterRef.current) {
-      adapterRef.current.pause()
-    }
+    if (timerSeconds === 0 && adapterRef.current) adapterRef.current.pause()
   }, [adapterRef, timerSeconds])
 
   useEffect(() => {
     const request = seekRequest
     if (!request || !ready || request.token === lastSeekTokenRef.current) return
-
     const seconds = Number(request.seconds)
     if (Number.isFinite(seconds)) {
       adapterRef.current?.seek(seconds)
@@ -122,45 +121,43 @@ export function usePlayerController({
 
     if (isLoopRef.current) {
       adapter.seek(0)
-      try {
-        await adapter.play()
-      } catch {
-        // Browser autoplay restrictions are intentionally ignored.
-      }
+      try { await adapter.play() } catch { /* autoplay restrictions */ }
       return
     }
 
     const section = sectionLoopRef.current
     if (section.enabled && section.end > section.start) {
       adapter.seek(section.start)
-      try {
-        await adapter.play()
-      } catch {
-        // Browser autoplay restrictions are intentionally ignored.
-      }
+      try { await adapter.play() } catch { /* autoplay restrictions */ }
+      return
+    }
+
+    // Playlist playback keeps its complete item list visible, including played items.
+    if (playlistPlayback.playlistId) {
+      const nextIndex = playlistPlayback.currentIndex + 1
+      const nextMedia = playlistPlayback.items[nextIndex]
+      if (!nextMedia) return
+      playlistPlayback.setCurrentIndex(nextIndex)
+      setCurrentMedia(nextMedia)
+      navigate(getMediaRoute(nextMedia, playlistPlayback.playlistId))
       return
     }
 
     const nextMedia = dequeueNext()
     if (!nextMedia) return
-
     setCurrentMedia(nextMedia)
     const mediaType = normalizeMediaType(nextMedia.type || MEDIA_TYPES.VIDEO)
     navigate(`/watch?v=${encodeURIComponent(nextMedia.id)}&type=${encodeURIComponent(mediaType)}`)
-  }, [adapterRef, dequeueNext, navigate, setCurrentMedia])
+  }, [adapterRef, dequeueNext, navigate, playlistPlayback, setCurrentMedia])
 
   const toggleLoop = () => setIsLoop((value) => !value)
-
   const skip = (seconds) => {
     const adapter = adapterRef.current
-    if (!adapter) return
-    adapter.seek(adapter.getCurrentTime() + seconds)
+    if (adapter) adapter.seek(adapter.getCurrentTime() + seconds)
   }
-
   const changeVolume = (amount) => {
     const adapter = adapterRef.current
-    if (!adapter) return
-    adapter.setVolume(Math.min(Math.max(adapter.getVolume() + amount, 0), 1))
+    if (adapter) adapter.setVolume(Math.min(Math.max(adapter.getVolume() + amount, 0), 1))
   }
 
   return {
