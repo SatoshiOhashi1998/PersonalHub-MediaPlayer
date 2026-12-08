@@ -13,7 +13,6 @@ export default function AddToPlaylistButton({ media, compact = false }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  if (!media?.id || !['video', 'audio'].includes(media.type)) return null
 
   const openMenu = async () => {
     if (open) {
@@ -77,6 +76,8 @@ export default function AddToPlaylistButton({ media, compact = false }) {
       setLoading(false)
     }
   }
+
+  if (!media?.id || !['video', 'audio'].includes(media.type)) return null
 
   return (
     <div className={`add-playlist-control ${compact ? 'compact' : ''}`}>
