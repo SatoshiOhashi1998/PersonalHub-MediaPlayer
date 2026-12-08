@@ -53,4 +53,37 @@ export const mediaApi = {
     )
     return normalizeMedia(response.data.data, MEDIA_TYPES.AUDIO)
   },
+
+  ,
+  async getPlaylists() {
+    const response = await apiClient.get(joinUrl(API_CONFIG.videoBase, 'api/media/playlists'))
+    return extractData(response.data)
+  },
+  async getPlaylist(id) {
+    const response = await apiClient.get(joinUrl(API_CONFIG.videoBase, `api/media/playlists/${id}`))
+    return response.data.data
+  },
+  async createPlaylist(name) {
+    const response = await apiClient.post(joinUrl(API_CONFIG.videoBase, 'api/media/playlists'), { name })
+    return response.data.data
+  },
+  async renamePlaylist(id, name) {
+    const response = await apiClient.patch(joinUrl(API_CONFIG.videoBase, `api/media/playlists/${id}`), { name })
+    return response.data.data
+  },
+  async deletePlaylist(id) {
+    await apiClient.delete(joinUrl(API_CONFIG.videoBase, `api/media/playlists/${id}`))
+  },
+  async addPlaylistItem(id, media) {
+    const response = await apiClient.post(joinUrl(API_CONFIG.videoBase, `api/media/playlists/${id}/items`), { media_id: media.id, media_type: media.type })
+    return response.data.data
+  },
+  async removePlaylistItem(id, itemId) {
+    const response = await apiClient.delete(joinUrl(API_CONFIG.videoBase, `api/media/playlists/${id}/items/${itemId}`))
+    return response.data.data
+  },
+  async reorderPlaylistItems(id, itemIds) {
+    const response = await apiClient.put(joinUrl(API_CONFIG.videoBase, `api/media/playlists/${id}/items`), { item_ids: itemIds })
+    return response.data.data
+  },
 }
