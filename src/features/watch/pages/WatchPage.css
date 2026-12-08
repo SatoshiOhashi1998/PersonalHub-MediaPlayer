@@ -419,6 +419,3 @@
   color: var(--text-muted, #929bad);
   font-size: .78rem;
 }
-
-
-.watch-media-actions{margin:0 0 18px;padding:14px 16px;background:var(--surface,#141720);border:1px solid var(--border,#2b3240);border-radius:13px}.watch-media-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}.watch-media-heading h1{min-width:0;margin:0;color:#eef0f6;font-size:1.05rem;line-height:1.45;overflow-wrap:anywhere}.watch-media-actions .add-playlist-trigger{min-height:38px;white-space:nowrap}@media(max-width:560px){.watch-media-heading{align-items:flex-start;flex-direction:column}.watch-media-actions .add-playlist-menu{right:auto;left:0}}
