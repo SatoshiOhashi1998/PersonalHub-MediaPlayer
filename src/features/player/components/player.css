@@ -88,3 +88,59 @@
 
 /* Playlist playback highlight: only the current item is emphasized. */
 .playlist-queue-panel .queue-item-current .queue-item-title { color: #c2b8ff; font-weight: 700; }
+
+
+/*
+ * Playlist playback layout:
+ * Keep the queue out of the flex sizing calculation so its item count cannot
+ * make the player shell taller. The player column determines the shell height,
+ * and the queue fills that height with its own scrollbar.
+ */
+@media (min-width: 901px) {
+  .player-shell:has(.playlist-queue-panel) {
+    position: relative;
+    padding-right: calc(clamp(14px, 2vw, 24px) + 342px);
+  }
+
+  .player-shell:has(.playlist-queue-panel) > .playlist-queue-panel {
+    position: absolute;
+    top: clamp(14px, 2vw, 24px);
+    right: clamp(14px, 2vw, 24px);
+    bottom: clamp(14px, 2vw, 24px);
+    width: 320px;
+    max-height: none;
+    min-height: 0;
+    height: auto;
+    align-self: auto;
+    overflow-y: auto;
+  }
+
+  /* Keep all playback actions on one line; scroll the control strip if needed. */
+  .player-shell:has(.playlist-queue-panel) .playback-control-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+
+  .player-shell:has(.playlist-queue-panel) .playback-control-bar > button,
+  .player-shell:has(.playlist-queue-panel) .playback-control-bar .add-playlist-control {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 900px) {
+  .player-shell:has(.playlist-queue-panel) {
+    padding-right: clamp(14px, 2vw, 24px);
+  }
+
+  .player-shell:has(.playlist-queue-panel) > .playlist-queue-panel {
+    position: static;
+    width: 100%;
+    max-height: min(60vh, 520px);
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+  }
+}
