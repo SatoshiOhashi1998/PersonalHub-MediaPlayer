@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { mediaApi } from '../../../services/api/mediaApi.js'
-import { getMediaRoute } from '../../../domain/media.js'
 import './AddToPlaylistButton.css'
 
 export default function AddToPlaylistButton({ media, compact = false }) {
