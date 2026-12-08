@@ -3,14 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { mediaApi } from '../../../services/api/mediaApi.js'
 import { usePlaybackStore } from '../../../stores/playbackStore.js'
 import { useQueueStore } from '../../../stores/queueStore.js'
+import { usePlaylistPlaybackStore } from '../../../stores/playlistPlaybackStore.js'
 import { getMediaRoute } from '../../../domain/media.js'
 import './PlaylistsPage.css'
 
 export default function PlaylistsPage() {
   const navigate = useNavigate()
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
-  const addToQueue = useQueueStore((state) => state.addToQueue)
   const clearQueue = useQueueStore((state) => state.clearQueue)
+  const startPlaylist = usePlaylistPlaybackStore((state) => state.startPlaylist)
   const [playlists, setPlaylists] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [playlist, setPlaylist] = useState(null)
@@ -24,7 +25,7 @@ export default function PlaylistsPage() {
   const loadPlaylists = async (preferredId = selectedId) => {
     const data = await mediaApi.getPlaylists()
     setPlaylists(data)
-    const nextId = preferredId && data.some((item) => item.id === preferredId)
+    const nextId = preferredId && data.some((item) => String(item.id) === String(preferredId))
       ? preferredId
       : data[0]?.id ?? null
     setSelectedId(nextId)
@@ -140,16 +141,17 @@ export default function PlaylistsPage() {
     }
   }
 
-  const playMedia = (media) => {
+  const playMedia = (media, index) => {
+    if (!playlist) return
+    clearQueue()
+    startPlaylist(playlist, index)
     setCurrentMedia(media)
-    navigate(getMediaRoute(media))
+    navigate(getMediaRoute(media, playlist.id))
   }
 
   const playPlaylist = () => {
     if (!playlist?.items.length) return
-    clearQueue()
-    playlist.items.slice(1).forEach((item) => addToQueue(item))
-    playMedia(playlist.items[0])
+    playMedia(playlist.items[0], 0)
   }
 
   return (
@@ -193,7 +195,7 @@ export default function PlaylistsPage() {
                   onDrop={(event) => { event.preventDefault(); const source = draggedIndex ?? Number(event.dataTransfer.getData('text/plain')); if (Number.isInteger(source)) reorder(source, index) }}>
                   <span className="playlist-drag">⠿</span>
                   {item.thumbnail_url && <img src={item.thumbnail_url} alt="" />}
-                  <button className="playlist-item-title" onClick={() => playMedia(item)}>
+                  <button className="playlist-item-title" onClick={() => playMedia(item, index)}>
                     <small>{item.type === 'audio' ? '音声' : '動画'}</small>{item.filetitle}
                   </button>
                   <button className="playlist-remove" onClick={() => removeMedia(item)}>削除</button>
