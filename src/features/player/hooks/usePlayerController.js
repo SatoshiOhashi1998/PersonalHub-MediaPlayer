@@ -20,6 +20,7 @@ export function usePlayerController({
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const currentMediaId = currentMedia?.id ?? null
+  const requestedPlaylistId = searchParams.get('playlist')
 
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
   const seekRequest = usePlaybackStore((state) => state.seekRequest)
@@ -132,8 +133,12 @@ export function usePlayerController({
       return
     }
 
-    // Playlist playback keeps its complete item list visible, including played items.
-    if (playlistPlayback.playlistId) {
+    // The URL is the source of truth; never fall back to the temporary queue
+    // while a playlist URL is still being restored after a reload.
+    if (requestedPlaylistId) {
+      if (String(playlistPlayback.playlistId) !== String(requestedPlaylistId)) return
+
+      // Playlist playback keeps its complete item list visible, including played items.
       const nextIndex = playlistPlayback.currentIndex + 1
       const nextMedia = playlistPlayback.items[nextIndex]
       if (!nextMedia) return
@@ -148,7 +153,7 @@ export function usePlayerController({
     setCurrentMedia(nextMedia)
     const mediaType = normalizeMediaType(nextMedia.type || MEDIA_TYPES.VIDEO)
     navigate(`/watch?v=${encodeURIComponent(nextMedia.id)}&type=${encodeURIComponent(mediaType)}`)
-  }, [adapterRef, dequeueNext, navigate, playlistPlayback, setCurrentMedia])
+  }, [adapterRef, dequeueNext, navigate, playlistPlayback, requestedPlaylistId, setCurrentMedia])
 
   const toggleLoop = () => setIsLoop((value) => !value)
   const skip = (seconds) => {
