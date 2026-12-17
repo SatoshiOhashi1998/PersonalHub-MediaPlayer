@@ -31,11 +31,12 @@ export function useComments(mediaId, mediaType, enabled = true) {
     })))
   }, [mediaId])
 
-  const fetchYouTubeComments = useCallback(async ({ reset = true, pageToken } = {}) => {
+  const fetchYouTubeComments = useCallback(async ({ reset = true, pageToken, forceRefresh = false } = {}) => {
     if (!mediaId || !isYouTube) return
     const result = await youtubeCommentApi.list(mediaId, {
       order: youtubeOrder,
       pageToken,
+      forceRefresh,
     })
     const mapped = (result.items || []).map((comment) => ({
       ...comment,
@@ -103,7 +104,7 @@ export function useComments(mediaId, mediaType, enabled = true) {
     setLoadingYouTube(true)
     setError(null)
     try {
-      await fetchYouTubeComments({ reset: true })
+      await fetchYouTubeComments({ reset: true, forceRefresh: true })
     } catch (fetchError) {
       console.error('YouTubeコメント取得失敗:', fetchError)
       setError('YouTubeコメントの取得に失敗しました。')
