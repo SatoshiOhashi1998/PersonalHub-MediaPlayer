@@ -22,18 +22,32 @@ export default function CommentSection({ controller, onTimestampClick }) {
               </button>
             ))}
           </div>
-          {controller.sourceFilter !== 'local' && (
-            <label className="comment-sort">
-              <span>YouTubeの並び順</span>
-              <select
-                value={controller.youtubeOrder}
-                onChange={(event) => controller.setYoutubeOrder(event.target.value)}
+          <div className="comment-toolbar-actions">
+            {controller.sourceFilter !== 'local' && (
+              <label className="comment-sort">
+                <span>YouTubeの並び順</span>
+                <select
+                  value={controller.youtubeOrder}
+                  onChange={(event) => controller.setYoutubeOrder(event.target.value)}
+                >
+                  <option value="relevance">関連度順</option>
+                  <option value="time">新しい順</option>
+                </select>
+              </label>
+            )}
+            {controller.sourceFilter !== 'local' && (
+              <button
+                type="button"
+                className="comment-fetch-button"
+                onClick={controller.loadYouTubeComments}
+                disabled={controller.loadingYouTube}
               >
-                <option value="relevance">関連度順</option>
-                <option value="time">新しい順</option>
-              </select>
-            </label>
-          )}
+                {controller.loadingYouTube
+                  ? 'YouTubeコメントを取得中...'
+                  : 'YouTubeコメントを再取得'}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -47,26 +61,6 @@ export default function CommentSection({ controller, onTimestampClick }) {
       />
 
       {controller.error && <p className="watch-error">{controller.error}</p>}
-
-      {controller.isYouTube && controller.sourceFilter !== 'local' && (
-        <div className="comment-fetch-controls">
-          <button
-            type="button"
-            className="comment-fetch-button"
-            onClick={controller.loadYouTubeComments}
-            disabled={controller.loadingYouTube}
-          >
-            {controller.loadingYouTube
-              ? 'YouTubeコメントを取得中...'
-              : controller.youtubeLoaded
-                ? 'YouTubeコメントを再取得'
-                : 'YouTubeコメントを取得'}
-          </button>
-          {!controller.youtubeLoaded && (
-            <small>ページを開いただけではYouTube APIを呼び出しません。</small>
-          )}
-        </div>
-      )}
 
       <CommentList
         comments={controller.comments}
