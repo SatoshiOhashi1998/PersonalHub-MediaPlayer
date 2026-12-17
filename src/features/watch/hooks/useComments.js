@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { commentApi } from '../../../services/api/commentApi.js'
 import { youtubeCommentApi } from '../../../services/api/youtubeCommentApi.js'
 
-export function useComments(mediaId, mediaType) {
+export function useComments(mediaId, mediaType, enabled = true) {
   const [comments, setComments] = useState([])
   const [youtubeComments, setYoutubeComments] = useState([])
   const [newComment, setNewComment] = useState('')
@@ -60,7 +60,7 @@ export function useComments(mediaId, mediaType) {
     setNextPageToken(null)
     setError(null)
 
-    if (!mediaId) return
+    if (!mediaId || !enabled) return
     let cancelled = false
     setLoading(true)
     commentApi.list(mediaId)
@@ -83,7 +83,7 @@ export function useComments(mediaId, mediaType) {
       })
 
     return () => { cancelled = true }
-  }, [mediaId])
+  }, [mediaId, enabled])
 
   // Changing sort order does not call the API. It clears the previous
   // YouTube result and waits for an explicit fetch by the user.

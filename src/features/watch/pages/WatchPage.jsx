@@ -19,8 +19,12 @@ export default function WatchPage() {
   const setPlaylistPlayback = usePlaylistPlaybackStore((state) => state.startPlaylist)
   const clearPlaylistPlayback = usePlaylistPlaybackStore((state) => state.clearPlaylist)
 
-  const { currentMedia, loading: mediaLoading, error: mediaError } = useWatchMedia(mediaId, mediaType)
-  const comments = useComments(mediaId || currentMedia?.id, mediaType)
+  const { currentMedia, loading: mediaLoading, error: mediaError, ready: mediaReady } = useWatchMedia(mediaId, mediaType)
+  const comments = useComments(
+    mediaId || currentMedia?.id,
+    mediaType,
+    mediaType !== 'youtube' || mediaReady,
+  )
 
   useEffect(() => {
     let cancelled = false
