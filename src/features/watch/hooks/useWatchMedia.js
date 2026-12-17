@@ -9,24 +9,29 @@ export function useWatchMedia(mediaId, mediaType) {
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [resolvedMediaId, setResolvedMediaId] = useState(null)
 
   const normalizedType = normalizeMediaType(mediaType)
+  const alreadyLoaded =
+    currentMedia &&
+    String(currentMedia.id) === String(mediaId) &&
+    currentMedia.type === normalizedType
+  const ready = !mediaId || alreadyLoaded || String(resolvedMediaId) === String(mediaId)
 
   useEffect(() => {
     if (!mediaId) return undefined
 
-    const alreadyLoaded =
-      currentMedia &&
-      String(currentMedia.id) === String(mediaId) &&
-      currentMedia.type === normalizedType
-
-    if (alreadyLoaded) return undefined
+    if (alreadyLoaded) {
+      setResolvedMediaId(mediaId)
+      return undefined
+    }
 
     let cancelled = false
 
     const fetchMedia = async () => {
       setLoading(true)
       setError(null)
+      setResolvedMediaId(null)
 
       try {
         let media
@@ -43,7 +48,10 @@ export function useWatchMedia(mediaId, mediaType) {
         console.error(`${normalizedType} メディア情報の取得に失敗:`, fetchError)
         if (!cancelled) setError('メディア情報の取得に失敗しました。')
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) {
+          setResolvedMediaId(mediaId)
+          setLoading(false)
+        }
       }
     }
 
@@ -51,7 +59,7 @@ export function useWatchMedia(mediaId, mediaType) {
     return () => {
       cancelled = true
     }
-  }, [currentMedia, mediaId, normalizedType, setCurrentMedia])
+  }, [alreadyLoaded, currentMedia, mediaId, normalizedType, setCurrentMedia])
 
-  return { currentMedia, loading, error }
+  return { currentMedia, loading, error, ready }
 }
