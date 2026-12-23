@@ -29,8 +29,8 @@ export default function PlaylistsPage() {
   const [draggedIndex, setDraggedIndex] = useState(null)
 
   const loadPlaylists = async (preferredId = selectedId) => {
-    const data = await mediaApi.getPlaylists()
-    setPlaylists(sortPlaylistsByUpdatedAt(data))
+    const data = sortPlaylistsByUpdatedAt(await mediaApi.getPlaylists())
+    setPlaylists(data)
     const nextId = preferredId && data.some((item) => String(item.id) === String(preferredId))
       ? preferredId
       : data[0]?.id ?? null
@@ -46,8 +46,9 @@ export default function PlaylistsPage() {
   }
 
   useEffect(() => {
-    mediaApi.getPlaylists().then(async (data) => {
-      setPlaylists(sortPlaylistsByUpdatedAt(data))
+    mediaApi.getPlaylists().then(async (items) => {
+      const data = sortPlaylistsByUpdatedAt(items)
+      setPlaylists(data)
       if (data.length) {
         const detail = await mediaApi.getPlaylist(data[0].id)
         setSelectedId(data[0].id)
