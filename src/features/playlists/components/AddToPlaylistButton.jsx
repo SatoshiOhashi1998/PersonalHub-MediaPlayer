@@ -1,13 +1,35 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { mediaApi } from '../../../services/api/mediaApi.js'
 import './AddToPlaylistButton.css'
 
 export default function AddToPlaylistButton({ media, compact = false, open: controlledOpen, onOpenChange }) {
   const navigate = useNavigate()
+  const controlRef = useRef(null)
   const [localOpen, setLocalOpen] = useState(false)
   const open = controlledOpen ?? localOpen
   const setOpen = onOpenChange ?? setLocalOpen
+
+  useEffect(() => {
+    if (!open) return undefined
+
+    const handlePointerDown = (event) => {
+      if (!controlRef.current?.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open, setOpen])
   const [loading, setLoading] = useState(false)
   const [playlists, setPlaylists] = useState([])
   const [membership, setMembership] = useState({})
@@ -81,7 +103,7 @@ export default function AddToPlaylistButton({ media, compact = false, open: cont
   if (!media?.id || !['video', 'audio'].includes(media.type)) return null
 
   return (
-    <div className={`add-playlist-control ${compact ? 'compact' : ''} ${open ? 'is-open' : ''}`}>
+    <div ref={controlRef} className={`add-playlist-control ${compact ? 'compact' : ''} ${open ? 'is-open' : ''}`}>
       <button type="button" className="add-playlist-trigger" onClick={openMenu} aria-expanded={open}>
         ♡ <span>プレイリストに追加</span>
       </button>
