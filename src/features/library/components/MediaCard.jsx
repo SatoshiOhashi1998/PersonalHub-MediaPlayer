@@ -4,7 +4,7 @@ import AddToPlaylistButton from '../../playlists/components/AddToPlaylistButton.
 
 export default function MediaCard({ media, added, playlistMenuOpen, onPlaylistMenuToggle, onSelect, onAddQueue }) {
   return (
-    <article className="media-card">
+    <article className={`media-card ${playlistMenuOpen ? 'playlist-menu-open' : ''}`}>
       <Link
         to={getMediaRoute(media)}
         className="media-link"
