@@ -283,6 +283,10 @@
 }
 
 @media (max-width: 520px) {
+  .media-card:hover {
+    transform: none;
+  }
+
   .media-card .desktop-media-actions {
     display: none;
   }
