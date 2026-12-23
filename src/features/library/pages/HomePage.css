@@ -296,7 +296,7 @@
     position: absolute;
     top: 8px;
     right: 8px;
-    z-index: 8;
+    /* Keep the overlay outside this control's stacking context. */
   }
 
   .mobile-media-actions-trigger {
