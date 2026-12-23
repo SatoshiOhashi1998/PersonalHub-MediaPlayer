@@ -419,3 +419,24 @@
   color: var(--text-muted, #929bad);
   font-size: .78rem;
 }
+
+.comment-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.comment-toolbar .comment-fetch-button {
+  min-height: 34px;
+  padding: 7px 12px;
+  font-size: .82rem;
+}
+
+@media (max-width: 640px) {
+  .comment-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

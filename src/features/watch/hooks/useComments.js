@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { commentApi } from '../../../services/api/commentApi.js'
 import { youtubeCommentApi } from '../../../services/api/youtubeCommentApi.js'
 
-export function useComments(mediaId, mediaType) {
+export function useComments(mediaId, mediaType, enabled = true) {
   const [comments, setComments] = useState([])
   const [youtubeComments, setYoutubeComments] = useState([])
   const [newComment, setNewComment] = useState('')
@@ -31,11 +31,12 @@ export function useComments(mediaId, mediaType) {
     })))
   }, [mediaId])
 
-  const fetchYouTubeComments = useCallback(async ({ reset = true, pageToken } = {}) => {
+  const fetchYouTubeComments = useCallback(async ({ reset = true, pageToken, forceRefresh = false } = {}) => {
     if (!mediaId || !isYouTube) return
     const result = await youtubeCommentApi.list(mediaId, {
       order: youtubeOrder,
       pageToken,
+      forceRefresh,
     })
     const mapped = (result.items || []).map((comment) => ({
       ...comment,
@@ -49,8 +50,8 @@ export function useComments(mediaId, mediaType) {
     setYoutubeLoaded(true)
   }, [mediaId, isYouTube, youtubeOrder])
 
-  // Local notes remain automatic. Public YouTube comments are fetched only
-  // after the user explicitly presses the fetch button.
+  // Load local comments and the first cached YouTube comments page when the
+  // watch page becomes ready. The API serves its DB cache when available.
   useEffect(() => {
     setComments([])
     setYoutubeComments([])
@@ -60,8 +61,9 @@ export function useComments(mediaId, mediaType) {
     setNextPageToken(null)
     setError(null)
 
-    if (!mediaId) return
+    if (!mediaId || !enabled) return
     let cancelled = false
+
     setLoading(true)
     commentApi.list(mediaId)
       .then((data) => {
@@ -82,25 +84,27 @@ export function useComments(mediaId, mediaType) {
         if (!cancelled) setLoading(false)
       })
 
-    return () => { cancelled = true }
-  }, [mediaId])
+    if (isYouTube) {
+      setLoadingYouTube(true)
+      fetchYouTubeComments({ reset: true })
+        .catch((fetchError) => {
+          console.error('YouTubeコメント取得失敗:', fetchError)
+          if (!cancelled) setError('YouTubeコメントの取得に失敗しました。')
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingYouTube(false)
+        })
+    }
 
-  // Changing sort order does not call the API. It clears the previous
-  // YouTube result and waits for an explicit fetch by the user.
-  useEffect(() => {
-    setYoutubeComments([])
-    setYoutubeLoaded(false)
-    setNextPageToken(null)
-    setRepliesByComment({})
-    setExpandedReplies({})
-  }, [youtubeOrder, mediaId])
+    return () => { cancelled = true }
+  }, [mediaId, enabled, isYouTube, youtubeOrder, fetchYouTubeComments])
 
   const loadYouTubeComments = async () => {
     if (loadingYouTube) return
     setLoadingYouTube(true)
     setError(null)
     try {
-      await fetchYouTubeComments({ reset: true })
+      await fetchYouTubeComments({ reset: true, forceRefresh: true })
     } catch (fetchError) {
       console.error('YouTubeコメント取得失敗:', fetchError)
       setError('YouTubeコメントの取得に失敗しました。')
@@ -191,9 +195,7 @@ export function useComments(mediaId, mediaType) {
     if (!isYouTube) return comments
     if (sourceFilter === 'local') return comments
     if (sourceFilter === 'youtube') return youtubeComments
-    return [...comments, ...youtubeComments].sort((a, b) =>
-      new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime(),
-    )
+    return [...comments, ...youtubeComments]
   }, [comments, youtubeComments, sourceFilter, isYouTube])
 
   return {
