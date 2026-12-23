@@ -72,7 +72,10 @@ export default function HomePage() {
         items={items}
         addedId={addedId}
         openPlaylistMediaKey={openPlaylistMediaKey}
-        onPlaylistMenuToggle={(mediaKey) => setOpenPlaylistMediaKey((current) => current === mediaKey ? null : mediaKey)}
+        onPlaylistMenuToggle={(mediaKey, nextOpen) => setOpenPlaylistMediaKey((current) => {
+          if (nextOpen) return mediaKey
+          return current === mediaKey ? null : current
+        })}
         onSelect={(media) => {
           if (currentMedia?.id !== media.id || currentMedia?.type !== media.type) {
             setCurrentMedia(media)
