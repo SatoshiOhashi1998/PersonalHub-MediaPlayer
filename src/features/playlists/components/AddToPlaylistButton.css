@@ -70,3 +70,15 @@
   right: auto;
   z-index: 100;
 }
+
+
+/* Keep the active card and its dropdown above adjacent cards. */
+.media-card.playlist-menu-open {
+  z-index: 20;
+}
+
+.media-card .add-playlist-control.is-open {
+  z-index: 60;
+  opacity: 1;
+  transform: none;
+}

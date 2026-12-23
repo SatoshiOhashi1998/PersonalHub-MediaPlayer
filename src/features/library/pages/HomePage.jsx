@@ -25,6 +25,7 @@ export default function HomePage() {
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
   const addToQueue = useQueueStore((state) => state.addToQueue)
   const [addedId, setAddedId] = useState(null)
+  const [openPlaylistMediaKey, setOpenPlaylistMediaKey] = useState(null)
 
   const handleAddQueue = (event, media) => {
     event.preventDefault()
@@ -70,6 +71,11 @@ export default function HomePage() {
       <MediaGrid
         items={items}
         addedId={addedId}
+        openPlaylistMediaKey={openPlaylistMediaKey}
+        onPlaylistMenuToggle={(mediaKey, nextOpen) => setOpenPlaylistMediaKey((current) => {
+          if (nextOpen) return mediaKey
+          return current === mediaKey ? null : current
+        })}
         onSelect={(media) => {
           if (currentMedia?.id !== media.id || currentMedia?.type !== media.type) {
             setCurrentMedia(media)

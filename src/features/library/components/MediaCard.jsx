@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import { getMediaRoute } from '../../../domain/media.js'
 import AddToPlaylistButton from '../../playlists/components/AddToPlaylistButton.jsx'
 
-export default function MediaCard({ media, added, onSelect, onAddQueue }) {
+export default function MediaCard({ media, added, playlistMenuOpen, onPlaylistMenuToggle, onSelect, onAddQueue }) {
   return (
-    <article className="media-card">
+    <article className={`media-card ${playlistMenuOpen ? 'playlist-menu-open' : ''}`}>
       <Link
         to={getMediaRoute(media)}
         className="media-link"
@@ -23,7 +23,7 @@ export default function MediaCard({ media, added, onSelect, onAddQueue }) {
         </div>
       </Link>
 
-      <AddToPlaylistButton media={media} compact />
+      <AddToPlaylistButton media={media} compact open={playlistMenuOpen} onOpenChange={onPlaylistMenuToggle} />
 
       <button
         className={`add-queue-btn ${added ? 'added' : ''}`}
