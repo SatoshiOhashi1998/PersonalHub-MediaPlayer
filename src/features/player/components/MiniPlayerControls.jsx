@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { usePlaybackStore } from '../../../stores/playbackStore.js'
 
 export default function MiniPlayerControls({
   media,
@@ -6,6 +7,7 @@ export default function MiniPlayerControls({
   onPlayPause,
 }) {
   const navigate = useNavigate()
+  const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
 
   const handleWatch = () => {
     navigate(
@@ -13,14 +15,26 @@ export default function MiniPlayerControls({
     )
   }
 
+  const handleClose = () => {
+    setCurrentMedia(null)
+  }
+
   return (
     <div className="mini-player-controls">
-      <button onClick={onPlayPause}>
+      <button onClick={onPlayPause} aria-label={isPlaying ? '一時停止' : '再生'}>
         {isPlaying ? '❚❚' : '▶'}
       </button>
 
       <button onClick={handleWatch}>
         ↗ WatchPage
+      </button>
+
+      <button
+        onClick={handleClose}
+        aria-label="ミニプレイヤーを閉じる"
+        title="ミニプレイヤーを閉じる"
+      >
+        ✕
       </button>
     </div>
   )
