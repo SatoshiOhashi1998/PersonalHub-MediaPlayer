@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { mediaApi } from '../../../services/api/mediaApi.js'
 import './AddToPlaylistButton.css'
 
-export default function AddToPlaylistButton({ media, compact = false }) {
+export default function AddToPlaylistButton({ media, compact = false, open: controlledOpen, onOpenChange }) {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const [localOpen, setLocalOpen] = useState(false)
+  const open = controlledOpen ?? localOpen
+  const setOpen = onOpenChange ?? setLocalOpen
   const [loading, setLoading] = useState(false)
   const [playlists, setPlaylists] = useState([])
   const [membership, setMembership] = useState({})
@@ -79,7 +81,7 @@ export default function AddToPlaylistButton({ media, compact = false }) {
   if (!media?.id || !['video', 'audio'].includes(media.type)) return null
 
   return (
-    <div className={`add-playlist-control ${compact ? 'compact' : ''}`}>
+    <div className={`add-playlist-control ${compact ? 'compact' : ''} ${open ? 'is-open' : ''}`}>
       <button type="button" className="add-playlist-trigger" onClick={openMenu} aria-expanded={open}>
         ♡ <span>プレイリストに追加</span>
       </button>
