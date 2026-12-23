@@ -7,6 +7,12 @@ import { usePlaylistPlaybackStore } from '../../../stores/playlistPlaybackStore.
 import { getMediaRoute } from '../../../domain/media.js'
 import './PlaylistsPage.css'
 
+const sortPlaylistsByUpdatedAt = (items) => [...items].sort((a, b) => {
+  const updatedAtA = Date.parse(a.updated_at || '') || 0
+  const updatedAtB = Date.parse(b.updated_at || '') || 0
+  return updatedAtB - updatedAtA || Number(b.id) - Number(a.id)
+})
+
 export default function PlaylistsPage() {
   const navigate = useNavigate()
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
@@ -23,7 +29,7 @@ export default function PlaylistsPage() {
   const [draggedIndex, setDraggedIndex] = useState(null)
 
   const loadPlaylists = async (preferredId = selectedId) => {
-    const data = await mediaApi.getPlaylists()
+    const data = sortPlaylistsByUpdatedAt(await mediaApi.getPlaylists())
     setPlaylists(data)
     const nextId = preferredId && data.some((item) => String(item.id) === String(preferredId))
       ? preferredId
@@ -40,7 +46,8 @@ export default function PlaylistsPage() {
   }
 
   useEffect(() => {
-    mediaApi.getPlaylists().then(async (data) => {
+    mediaApi.getPlaylists().then(async (items) => {
+      const data = sortPlaylistsByUpdatedAt(items)
       setPlaylists(data)
       if (data.length) {
         const detail = await mediaApi.getPlaylist(data[0].id)
