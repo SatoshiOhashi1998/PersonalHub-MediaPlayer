@@ -47,7 +47,17 @@ export default function CommentSection({
                 </select>
               </label>
             )}
-            {controller.sourceFilter !== 'local' && controller.canFetchYouTubeComments && (
+            {isLive ? (
+              <button
+                type="button"
+                className="comment-timestamp-button"
+                onClick={insertTimestamp}
+                disabled={controller.loading}
+                title="配信開始からの経過時間をコメント末尾に追加"
+              >
+                ◷ タイムスタンプを挿入（{timestamp}）
+              </button>
+            ) : controller.sourceFilter !== 'local' && controller.canFetchYouTubeComments ? (
               <button
                 type="button"
                 className="comment-fetch-button"
@@ -56,9 +66,9 @@ export default function CommentSection({
               >
                 {controller.loadingYouTube
                   ? 'YouTubeコメントを取得中...'
-                  : 'YouTubeコメントを再取得'}
+                  : 'YouTubeコメントを取得'}
               </button>
-            )}
+            ) : null}
           </div>
         </div>
       )}
@@ -73,7 +83,6 @@ export default function CommentSection({
         isYouTube={controller.isYouTube}
         isLive={isLive}
         timestamp={timestamp}
-        onInsertTimestamp={insertTimestamp}
       />
 
       {controller.error && <p className="watch-error">{controller.error}</p>}
