@@ -128,7 +128,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       previousDurationRef.current = null
       detectedLiveRef.current = false
       liveClockRef.current = null
-      setPlaybackInfo({ currentTime: 0, isLive: false })
+      setPlaybackInfo({ currentTime: 0, isLive: false, isLiveKnown: false })
       return undefined
     }
 
@@ -138,9 +138,11 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
 
       const now = performance.now()
       const duration = Number(adapter.getDuration?.()) || 0
+      let isLiveKnown = false
 
       if (duration > 0) {
         const previousDuration = previousDurationRef.current
+        isLiveKnown = previousDuration !== null
 
         // 初回のメタデータ読み込みによる 0 → duration の変化は判定に使わない。
         if (
@@ -183,6 +185,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
 
       setPlaybackInfo({
         isLive,
+        isLiveKnown,
         currentTime: Number.isFinite(Number(currentTime))
           ? Math.max(Number(currentTime), 0)
           : 0,
