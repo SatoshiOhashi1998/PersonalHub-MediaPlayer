@@ -130,7 +130,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       detectedLiveRef.current = false
       liveDetectionKnownRef.current = false
       liveClockRef.current = null
-      setPlaybackInfo({ currentTime: 0, isLive: false, isLiveKnown: false })
+      setPlaybackInfo({ currentTime: 0, isLive: false, isLiveKnown: false, mediaId: media.id })
       return undefined
     }
 
@@ -187,6 +187,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       }
 
       setPlaybackInfo({
+        mediaId: media.id,
         isLive,
         isLiveKnown,
         currentTime: Number.isFinite(Number(currentTime))
