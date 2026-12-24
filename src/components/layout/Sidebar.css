@@ -1,0 +1,63 @@
+.app-sidebar {
+  position: fixed;
+  z-index: 80;
+  top: 76px;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 248px;
+  padding: 18px 12px 24px;
+  overflow-y: auto;
+  background: #0e1118;
+  border-right: 1px solid rgba(255,255,255,.07);
+  color: #e7e9ef;
+}
+.sidebar-primary-nav { display: grid; gap: 5px; }
+.sidebar-link, .sidebar-playlist-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  color: #c5cad5;
+  text-decoration: none;
+  font-size: .94rem;
+  transition: background .15s, color .15s;
+}
+.sidebar-link:hover, .sidebar-playlist-link:hover { background: #202632; color: #fff; }
+.sidebar-link.active, .sidebar-playlist-link.active { background: #292642; color: #fff; }
+.sidebar-icon { width: 22px; text-align: center; font-size: 1.25rem; }
+.sidebar-divider { height: 1px; margin: 18px 5px; background: #282e39; }
+.sidebar-section-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 9px 9px; }
+.sidebar-section-heading h2 { margin: 0; color: #e6e8ef; font-size: .88rem; font-weight: 700; }
+.sidebar-section-heading button { width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: #bfc5d1; font-size: 1.1rem; cursor: pointer; }
+.sidebar-section-heading button:hover { background: #252c39; color: white; }
+.sidebar-playlist-list { display: grid; gap: 3px; }
+.sidebar-playlist-link { gap: 10px; padding: 9px 10px; font-size: .86rem; }
+.sidebar-playlist-icon { width: 23px; color: #aaa1ed; text-align: center; font-size: 1.05rem; }
+.sidebar-playlist-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-playlist-count { color: #838c9d; font-size: .72rem; }
+.sidebar-muted { padding: 4px 10px; color: #7f899a; font-size: .8rem; }
+@media (max-width: 760px) {
+  .app-sidebar {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 66px;
+    padding: 6px 10px;
+    overflow: visible;
+    flex-direction: row;
+    justify-content: center;
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-right: 0;
+    background: rgba(14,17,24,.96);
+    backdrop-filter: blur(16px);
+  }
+  .sidebar-primary-nav { display: flex; width: 100%; justify-content: space-around; gap: 8px; }
+  .sidebar-link { flex: 1; flex-direction: column; justify-content: center; gap: 2px; padding: 5px; font-size: .68rem; }
+  .sidebar-icon { font-size: 1.2rem; }
+  .sidebar-divider, .sidebar-section-heading, .sidebar-playlist-list { display: none; }
+}
