@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { commentApi } from '../../../services/api/commentApi.js'
 import { youtubeCommentApi } from '../../../services/api/youtubeCommentApi.js'
 
-export function useComments(mediaId, mediaType, enabled = true) {
+export function useComments(mediaId, mediaType, enabled = true, isLive = false, isLiveKnown = false) {
   const [comments, setComments] = useState([])
   const [youtubeComments, setYoutubeComments] = useState([])
   const [newComment, setNewComment] = useState('')
@@ -50,8 +50,7 @@ export function useComments(mediaId, mediaType, enabled = true) {
     setYoutubeLoaded(true)
   }, [mediaId, isYouTube, youtubeOrder])
 
-  // Load local comments and the first cached YouTube comments page when the
-  // watch page becomes ready. The API serves its DB cache when available.
+  // Reset and load local comments independently of YouTube live detection.
   useEffect(() => {
     setComments([])
     setYoutubeComments([])
@@ -61,7 +60,7 @@ export function useComments(mediaId, mediaType, enabled = true) {
     setNextPageToken(null)
     setError(null)
 
-    if (!mediaId || !enabled) return
+    if (!mediaId || !enabled) return undefined
     let cancelled = false
 
     setLoading(true)
@@ -84,23 +83,38 @@ export function useComments(mediaId, mediaType, enabled = true) {
         if (!cancelled) setLoading(false)
       })
 
-    if (isYouTube) {
-      setLoadingYouTube(true)
-      fetchYouTubeComments({ reset: true })
-        .catch((fetchError) => {
-          console.error('YouTubeコメント取得失敗:', fetchError)
-          if (!cancelled) setError('YouTubeコメントの取得に失敗しました。')
-        })
-        .finally(() => {
-          if (!cancelled) setLoadingYouTube(false)
-        })
+    return () => { cancelled = true }
+  }, [mediaId, enabled])
+
+  // Do not call the YouTube Data API until the player has classified the media.
+  // Live streams are skipped because they may not have an available comment thread.
+  const canFetchYouTubeComments = isYouTube && isLiveKnown && !isLive
+
+  useEffect(() => {
+    if (!mediaId || !enabled || !canFetchYouTubeComments) {
+      setYoutubeComments([])
+      setYoutubeLoaded(false)
+      setNextPageToken(null)
+      setLoadingYouTube(false)
+      return undefined
     }
 
+    let cancelled = false
+    setLoadingYouTube(true)
+    fetchYouTubeComments({ reset: true })
+      .catch((fetchError) => {
+        console.error('YouTubeコメント取得失敗:', fetchError)
+        if (!cancelled) setError('YouTubeコメントの取得に失敗しました。')
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingYouTube(false)
+      })
+
     return () => { cancelled = true }
-  }, [mediaId, enabled, isYouTube, youtubeOrder, fetchYouTubeComments])
+  }, [mediaId, enabled, canFetchYouTubeComments, fetchYouTubeComments])
 
   const loadYouTubeComments = async () => {
-    if (loadingYouTube) return
+    if (!canFetchYouTubeComments || loadingYouTube) return
     setLoadingYouTube(true)
     setError(null)
     try {
@@ -114,7 +128,7 @@ export function useComments(mediaId, mediaType, enabled = true) {
   }
 
   const loadMore = async () => {
-    if (!nextPageToken || loadingMore || !youtubeLoaded) return
+    if (!canFetchYouTubeComments || !nextPageToken || loadingMore || !youtubeLoaded) return
     setLoadingMore(true)
     try {
       await fetchYouTubeComments({ reset: false, pageToken: nextPageToken })
@@ -217,6 +231,7 @@ export function useComments(mediaId, mediaType, enabled = true) {
     setYoutubeOrder,
     isYouTube,
     youtubeLoaded,
+    canFetchYouTubeComments,
     loadYouTubeComments,
     loadMore,
     hasMore: Boolean(nextPageToken),

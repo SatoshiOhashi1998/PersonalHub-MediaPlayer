@@ -1,7 +1,19 @@
 import CommentForm from './CommentForm.jsx'
 import CommentList from './CommentList.jsx'
 
-export default function CommentSection({ controller, onTimestampClick }) {
+export default function CommentSection({
+  controller,
+  onTimestampClick,
+  timestamp,
+  isLive,
+}) {
+  const insertTimestamp = () => {
+    const timestampText = `${timestamp} `
+    controller.setNewComment((current) =>
+      current ? current + String.fromCharCode(10) + timestampText : timestampText,
+    )
+  }
+
   return (
     <section>
       {controller.isYouTube && (
@@ -23,7 +35,7 @@ export default function CommentSection({ controller, onTimestampClick }) {
             ))}
           </div>
           <div className="comment-toolbar-actions">
-            {controller.sourceFilter !== 'local' && (
+            {controller.sourceFilter !== 'local' && controller.canFetchYouTubeComments && (
               <label className="comment-sort">
                 <span>YouTubeの並び順</span>
                 <select
@@ -35,7 +47,7 @@ export default function CommentSection({ controller, onTimestampClick }) {
                 </select>
               </label>
             )}
-            {controller.sourceFilter !== 'local' && (
+            {controller.sourceFilter !== 'local' && controller.canFetchYouTubeComments && (
               <button
                 type="button"
                 className="comment-fetch-button"
@@ -58,6 +70,10 @@ export default function CommentSection({ controller, onTimestampClick }) {
         onSave={controller.saveComment}
         onCancel={controller.cancelEdit}
         disabled={controller.loading}
+        isYouTube={controller.isYouTube}
+        isLive={isLive}
+        timestamp={timestamp}
+        onInsertTimestamp={insertTimestamp}
       />
 
       {controller.error && <p className="watch-error">{controller.error}</p>}
@@ -73,7 +89,7 @@ export default function CommentSection({ controller, onTimestampClick }) {
         onToggleReplies={controller.toggleReplies}
       />
 
-      {controller.isYouTube && controller.sourceFilter !== 'local' && controller.youtubeLoaded && controller.hasMore && (
+      {controller.isYouTube && controller.canFetchYouTubeComments && controller.sourceFilter !== 'local' && controller.youtubeLoaded && controller.hasMore && (
         <div className="comment-load-more">
           <button type="button" onClick={controller.loadMore} disabled={controller.loadingMore}>
             {controller.loadingMore ? '読み込み中...' : 'YouTubeコメントをさらに読み込む'}

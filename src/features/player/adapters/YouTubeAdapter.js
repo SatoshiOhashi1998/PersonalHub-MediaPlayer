@@ -5,7 +5,7 @@ export function createYouTubeAdapter(player) {
     play: () => player.playVideo(),
     pause: () => player.pauseVideo(),
     isPlaying: () => player.getPlayerState() === 1,
-    seek: (seconds) => player.seekTo(Math.max(Number(seconds) || 0, 0), true),
+    getLiveElapsedTime: () => player.getDuration?.() || 0,
     getCurrentTime: () => player.getCurrentTime?.() || 0,
     getDuration: () => player.getDuration?.() || 0,
     getVolume: () => (player.getVolume?.() ?? 100) / 100,

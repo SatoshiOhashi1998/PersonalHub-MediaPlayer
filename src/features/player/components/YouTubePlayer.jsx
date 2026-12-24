@@ -13,11 +13,16 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   const containerRef = useRef(null)
   const adapterRef = useRef(null)
   const handleEndedRef = useRef(null)
+  const previousDurationRef = useRef(null)
+  const detectedLiveRef = useRef(false)
+  const liveDetectionKnownRef = useRef(false)
+  const liveClockRef = useRef(null)
 
   const [ready, setReady] = useState(false)
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
 
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
+  const setPlaybackInfo = usePlaybackStore((state) => state.setPlaybackInfo)
 
   const controller = usePlayerController({
     adapterRef,
@@ -115,6 +120,87 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       setReady(false)
     }
   }, [media.id])
+
+  // ライブ配信では getDuration() が配信経過に合わせて増加する。
+  // ライブ判定後はプレイヤーAPIの値が一時的に停滞しても、
+  // performance.now() を使った経過時計で表示が止まらないようにする。
+  useEffect(() => {
+    if (!ready) {
+      previousDurationRef.current = null
+      detectedLiveRef.current = false
+      liveDetectionKnownRef.current = false
+      liveClockRef.current = null
+      setPlaybackInfo({ currentTime: 0, isLive: false, isLiveKnown: false, mediaId: media.id })
+      return undefined
+    }
+
+    const updatePlaybackInfo = () => {
+      const adapter = adapterRef.current
+      if (!adapter) return
+
+      const now = performance.now()
+      const duration = Number(adapter.getDuration?.()) || 0
+      if (duration > 0) {
+        const previousDuration = previousDurationRef.current
+        if (previousDuration !== null) {
+          liveDetectionKnownRef.current = true
+        }
+
+        // 初回のメタデータ読み込みによる 0 → duration の変化は判定に使わない。
+        if (
+          previousDuration !== null &&
+          duration > previousDuration + 0.5
+        ) {
+          detectedLiveRef.current = true
+        }
+
+        previousDurationRef.current = duration
+      }
+
+      const isLive = detectedLiveRef.current
+      const isLiveKnown = liveDetectionKnownRef.current
+      let currentTime
+
+      if (isLive) {
+        if (!liveClockRef.current) {
+          liveClockRef.current = {
+            baseTime: duration,
+            startedAt: now,
+          }
+        }
+
+        // プレイヤーAPIの経過時間とローカル時計のうち、大きい方を採用する。
+        // APIの値が一時的に更新されなくても、次の実行時に遅れを取り戻せる。
+        const fallbackTime =
+          liveClockRef.current.baseTime +
+          (now - liveClockRef.current.startedAt) / 1000
+        currentTime = Math.max(duration, fallbackTime)
+
+        if (duration > fallbackTime) {
+          liveClockRef.current = {
+            baseTime: duration,
+            startedAt: now,
+          }
+        }
+      } else {
+        currentTime = adapter.getCurrentTime?.()
+      }
+
+      setPlaybackInfo({
+        mediaId: media.id,
+        isLive,
+        isLiveKnown,
+        currentTime: Number.isFinite(Number(currentTime))
+          ? Math.max(Number(currentTime), 0)
+          : 0,
+      })
+    }
+
+    updatePlaybackInfo()
+    const intervalId = window.setInterval(updatePlaybackInfo, 1000)
+
+    return () => window.clearInterval(intervalId)
+  }, [ready, setPlaybackInfo])
 
   const toggleFullscreen = async () => {
     if (!document.fullscreenElement) {
