@@ -3,7 +3,7 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
   background:
     radial-gradient(ellipse at 15% -10%, rgba(99, 85, 204, .12), transparent 42%),
     #0b0d12;
@@ -14,13 +14,14 @@
   grid-template-columns: 0 minmax(0, 1fr);
 }
 
-.app-container > header {
+.app-container > .app-header {
   grid-column: 1 / -1;
+  grid-row: 1;
 }
 
 .app-main {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 3;
   justify-self: center;
   width: 100%;
   max-width: 1760px;
@@ -34,6 +35,7 @@
   .app-container,
   .app-container.sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
   }
 
   .app-main {
