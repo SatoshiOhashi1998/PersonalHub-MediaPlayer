@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { mediaApi } from '../../services/api/mediaApi.js'
 import './Sidebar.css'
 
-export default function Sidebar() {
+export default function Sidebar({ collapsed = false, onToggle }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [playlists, setPlaylists] = useState([])
@@ -29,7 +29,19 @@ export default function Sidebar() {
   }, [loadPlaylists])
 
   return (
-    <aside className="app-sidebar">
+    <aside className={collapsed ? 'app-sidebar is-collapsed' : 'app-sidebar'}>
+      <div className="sidebar-topbar">
+        <span className="sidebar-brand">メニュー</span>
+        <button
+          type="button"
+          className="sidebar-toggle-button"
+          aria-label="サイドバーを閉じる"
+          title="サイドバーを閉じる"
+          onClick={onToggle}
+        >
+          ‹
+        </button>
+      </div>
       <nav className="sidebar-primary-nav" aria-label="メインメニュー">
         <NavLink to="/" end className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
           <span className="sidebar-icon">⌂</span><span>ホーム</span>

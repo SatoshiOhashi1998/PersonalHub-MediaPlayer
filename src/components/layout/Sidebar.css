@@ -7,12 +7,20 @@
   display: flex;
   flex-direction: column;
   width: 248px;
-  padding: 18px 12px 24px;
+  padding: 12px 12px 24px;
   overflow-y: auto;
   background: #0e1118;
   border-right: 1px solid rgba(255,255,255,.07);
   color: #e7e9ef;
+  transition: transform .2s ease;
 }
+.app-sidebar.is-collapsed { transform: translateX(-100%); }
+.sidebar-topbar { display: flex; align-items: center; justify-content: space-between; min-height: 34px; padding: 0 9px 10px; }
+.sidebar-brand { color: #e6e8ef; font-size: .88rem; font-weight: 700; }
+.sidebar-toggle-button { width: 30px; height: 30px; border: 0; border-radius: 7px; background: transparent; color: #bfc5d1; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.sidebar-toggle-button:hover { background: #252c39; color: white; }
+.sidebar-reopen-button { position: fixed; z-index: 81; top: 88px; left: 12px; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: #171c26; color: #e7e9ef; font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.sidebar-reopen-button:hover { background: #292642; }
 .sidebar-primary-nav { display: grid; gap: 5px; }
 .sidebar-link, .sidebar-playlist-link {
   display: flex;
@@ -55,7 +63,9 @@
     border-right: 0;
     background: rgba(14,17,24,.96);
     backdrop-filter: blur(16px);
+    transform: none;
   }
+  .sidebar-topbar, .sidebar-reopen-button { display: none; }
   .sidebar-primary-nav { display: flex; width: 100%; justify-content: space-around; gap: 8px; }
   .sidebar-link { flex: 1; flex-direction: column; justify-content: center; gap: 2px; padding: 5px; font-size: .68rem; }
   .sidebar-icon { font-size: 1.2rem; }
