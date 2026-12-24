@@ -1,5 +1,10 @@
 .player-shell {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  box-sizing: border-box;
   width: min(100%, 1520px);
+  min-width: 0;
   margin: 0 auto 28px;
   display: flex;
   gap: 22px;
@@ -63,6 +68,9 @@
 .queue-remove-button { flex-shrink: 0; border: none; background: transparent; color: #9098a8; cursor: pointer; }
 .queue-remove-button:hover { color: #fff; }
 @media (max-width: 900px) { .player-shell { flex-direction: column; } .queue-panel { width: 100%; position: static; align-self: auto; max-height: min(60vh, 520px); } }
+@media (max-width: 760px) {
+  .player-shell { grid-column: 1; grid-row: auto; width: 100%; }
+}
 @media (max-width: 600px) {
   .player-shell { padding: 10px; border-radius: 14px; gap: 14px; }
   .playback-control-bar { gap: 6px; }
@@ -89,7 +97,6 @@
 /* Playlist playback highlight: only the current item is emphasized. */
 .playlist-queue-panel .queue-item-current .queue-item-title { color: #c2b8ff; font-weight: 700; }
 
-
 /*
  * Playlist playback layout:
  * Keep the queue out of the flex sizing calculation so its item count cannot
@@ -115,7 +122,6 @@
     overflow-y: auto;
   }
 
-  /* Keep all playback actions on one line; scroll the control strip if needed. */
   .player-shell:has(.playlist-queue-panel) .playback-control-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
