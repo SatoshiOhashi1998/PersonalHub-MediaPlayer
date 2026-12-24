@@ -13,6 +13,8 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   const containerRef = useRef(null)
   const adapterRef = useRef(null)
   const handleEndedRef = useRef(null)
+  const previousDurationRef = useRef(null)
+  const detectedLiveRef = useRef(false)
 
   const [ready, setReady] = useState(false)
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
@@ -117,9 +119,12 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
     }
   }, [media.id])
 
-  // 通常動画は再生位置、ライブ配信は配信開始からの経過時間を共有する。
+  // ライブ配信では getDuration() が配信経過に合わせて増加する。
+  // 通常動画の duration は固定なので、その増加を使ってライブを判定する。
   useEffect(() => {
     if (!ready) {
+      previousDurationRef.current = null
+      detectedLiveRef.current = false
       setPlaybackInfo({ currentTime: 0, isLive: false })
       return undefined
     }
@@ -128,7 +133,22 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       const adapter = adapterRef.current
       if (!adapter) return
 
-      const isLive = adapter.isLiveContent?.() === true
+      const duration = adapter.getDuration?.() || 0
+      if (duration > 0) {
+        const previousDuration = previousDurationRef.current
+
+        // 初回のメタデータ読み込みによる 0 → duration の変化は判定に使わない。
+        if (
+          previousDuration !== null &&
+          duration > previousDuration + 0.5
+        ) {
+          detectedLiveRef.current = true
+        }
+
+        previousDurationRef.current = duration
+      }
+
+      const isLive = detectedLiveRef.current
       const currentTime = isLive
         ? adapter.getLiveElapsedTime?.()
         : adapter.getCurrentTime?.()
