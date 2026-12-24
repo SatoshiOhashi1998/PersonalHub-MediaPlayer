@@ -8,6 +8,7 @@ export function createYouTubeAdapter(player) {
     getLiveElapsedTime: () => player.getDuration?.() || 0,
     getCurrentTime: () => player.getCurrentTime?.() || 0,
     getDuration: () => player.getDuration?.() || 0,
+    seek: (seconds) => player.seekTo(Math.max(Number(seconds) || 0, 0), true),
     getVolume: () => (player.getVolume?.() ?? 100) / 100,
     setVolume: (value) => {
       const normalized = Math.min(Math.max(Number(value) || 0, 0), 1)
