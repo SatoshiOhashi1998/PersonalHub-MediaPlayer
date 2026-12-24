@@ -7,6 +7,7 @@ export const usePlaybackStore = create((set) => ({
     currentTime: 0,
     isLive: false,
     isLiveKnown: false,
+    mediaId: null,
   },
 
   setCurrentMedia: (media) => set({ currentMedia: media }),
