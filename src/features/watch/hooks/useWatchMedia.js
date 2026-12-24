@@ -15,7 +15,8 @@ export function useWatchMedia(mediaId, mediaType) {
   const alreadyLoaded =
     currentMedia &&
     String(currentMedia.id) === String(mediaId) &&
-    currentMedia.type === normalizedType
+    currentMedia.type === normalizedType &&
+    (normalizedType !== MEDIA_TYPES.YOUTUBE || currentMedia.live_status !== undefined)
   const ready = !mediaId || alreadyLoaded || String(resolvedMediaId) === String(mediaId)
 
   useEffect(() => {
