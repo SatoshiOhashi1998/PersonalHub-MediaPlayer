@@ -17,6 +17,7 @@ export const usePlaybackStore = create((set) => ({
       currentTime: Math.max(Number(playbackInfo?.currentTime) || 0, 0),
       isLive: Boolean(playbackInfo?.isLive),
       isLiveKnown: Boolean(playbackInfo?.isLiveKnown),
+      mediaId: playbackInfo?.mediaId ?? null,
     },
   }),
 
