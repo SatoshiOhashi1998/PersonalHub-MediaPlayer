@@ -36,12 +36,16 @@ export default function WatchPage() {
   const clearPlaylistPlayback = usePlaylistPlaybackStore((state) => state.clearPlaylist)
 
   const { currentMedia, loading: mediaLoading, error: mediaError, ready: mediaReady } = useWatchMedia(mediaId, mediaType)
+  const playbackInfoMatchesMedia =
+    playbackInfo.isLiveKnown && String(playbackInfo.mediaId) === String(mediaId)
+  const isLive = playbackInfoMatchesMedia && playbackInfo.isLive
+
   const comments = useComments(
     mediaId || currentMedia?.id,
     mediaType,
     mediaType !== 'youtube' || mediaReady,
-    playbackInfo.isLive,
-    playbackInfo.isLiveKnown && String(playbackInfo.mediaId) === String(mediaId),
+    isLive,
+    playbackInfoMatchesMedia,
   )
 
   useEffect(() => {
@@ -100,7 +104,7 @@ export default function WatchPage() {
         controller={comments}
         onTimestampClick={(seconds) => requestSeek(seconds)}
         timestamp={formatTimestamp(playbackInfo.currentTime)}
-        isLive={playbackInfo.isLive}
+        isLive={isLive}
       />
     </div>
   )
