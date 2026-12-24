@@ -10,7 +10,7 @@ export default function CommentSection({
   const insertTimestamp = () => {
     const timestampText = `${timestamp} `
     controller.setNewComment((current) =>
-      current ? current + '\\n' + timestampText : timestampText,
+      current ? current + String.fromCharCode(10) + timestampText : timestampText,
     )
   }
 
