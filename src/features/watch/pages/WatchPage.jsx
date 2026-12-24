@@ -9,6 +9,21 @@ import { useComments } from '../hooks/useComments.js'
 import CommentSection from '../components/CommentSection.jsx'
 import './WatchPage.css'
 
+function formatTimestamp(seconds) {
+  const totalSeconds = Math.max(Math.floor(Number(seconds) || 0), 0)
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const remainingSeconds = totalSeconds % 60
+  const paddedMinutes = String(minutes).padStart(2, '0')
+  const paddedSeconds = String(remainingSeconds).padStart(2, '0')
+
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${paddedMinutes}:${paddedSeconds}`
+  }
+
+  return `${paddedMinutes}:${paddedSeconds}`
+}
+
 export default function WatchPage() {
   const [searchParams] = useSearchParams()
   const mediaId = searchParams.get('v')
@@ -16,6 +31,7 @@ export default function WatchPage() {
   const playlistId = searchParams.get('playlist')
   const startTime = searchParams.get('t')
   const requestSeek = usePlaybackStore((state) => state.requestSeek)
+  const playbackInfo = usePlaybackStore((state) => state.playbackInfo)
   const setPlaylistPlayback = usePlaylistPlaybackStore((state) => state.startPlaylist)
   const clearPlaylistPlayback = usePlaylistPlaybackStore((state) => state.clearPlaylist)
 
@@ -81,6 +97,8 @@ export default function WatchPage() {
       <CommentSection
         controller={comments}
         onTimestampClick={(seconds) => requestSeek(seconds)}
+        timestamp={formatTimestamp(playbackInfo.currentTime)}
+        isLive={playbackInfo.isLive}
       />
     </div>
   )
