@@ -34,7 +34,7 @@ export default function Sidebar() {
         <NavLink to="/" end className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
           <span className="sidebar-icon">⌂</span><span>ホーム</span>
         </NavLink>
-        <NavLink to="/playlists" end className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+        <NavLink to="/playlists" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
           <span className="sidebar-icon">▤</span><span>プレイリスト</span>
         </NavLink>
       </nav>
