@@ -13,8 +13,6 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   const containerRef = useRef(null)
   const adapterRef = useRef(null)
   const handleEndedRef = useRef(null)
-  const previousDurationRef = useRef(null)
-  const durationStableSinceRef = useRef(null)
   const detectedLiveRef = useRef(false)
   const liveDetectionKnownRef = useRef(false)
   const liveClockRef = useRef(null)
@@ -131,10 +129,8 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   // performance.now() を使った経過時計で表示が止まらないようにする。
   useEffect(() => {
     if (!ready) {
-      previousDurationRef.current = null
-      durationStableSinceRef.current = null
-      detectedLiveRef.current = false
-      liveDetectionKnownRef.current = false
+      detectedLiveRef.current = media.live_status === true
+      liveDetectionKnownRef.current = typeof media.live_status === 'boolean'
       liveClockRef.current = null
       refreshPlaybackInfoRef.current = null
       setPlaybackInfo({ currentTime: 0, isLive: false, isLiveKnown: false, mediaId: media.id })
@@ -147,31 +143,11 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
 
       const now = performance.now()
       const duration = Number(adapter.getDuration?.()) || 0
-      if (duration > 0) {
-        const previousDuration = previousDurationRef.current
 
-        if (previousDuration === null) {
-          durationStableSinceRef.current = now
-        } else if (duration > previousDuration + 0.5) {
-          // LIVE配信では getDuration() が配信経過に合わせて増加する。
-          detectedLiveRef.current = true
-          durationStableSinceRef.current = null
-        } else if (Math.abs(duration - previousDuration) > 0.25) {
-          durationStableSinceRef.current = now
-        }
-
-        previousDurationRef.current = duration
-      }
-
-      // duration が一定というだけで即座に通常動画と判定すると、
-      // メタデータ取得直後にLIVEコメント取得が始まってしまう。
-      // 再生中に一定時間変化しなかった場合に限り通常動画と判定する。
-      const isPlaying = adapter.isPlaying?.() === true
-      const durationWasStable =
-        durationStableSinceRef.current !== null &&
-        now - durationStableSinceRef.current >= 12000
-      liveDetectionKnownRef.current =
-        detectedLiveRef.current || (isPlaying && durationWasStable)
+      // LIVE判定は動画情報APIが返すYouTube Data APIのメタデータを使用する。
+      // IFrame APIのduration変化だけでは通常動画とLIVEを確実に区別できない。
+      detectedLiveRef.current = media.live_status === true
+      liveDetectionKnownRef.current = typeof media.live_status === 'boolean'
 
       const isLive = detectedLiveRef.current
       const isLiveKnown = liveDetectionKnownRef.current
@@ -222,7 +198,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
         refreshPlaybackInfoRef.current = null
       }
     }
-  }, [ready, media.id, setPlaybackInfo])
+  }, [ready, media.id, media.live_status, setPlaybackInfo])
 
   const toggleFullscreen = async () => {
     if (!document.fullscreenElement) {
