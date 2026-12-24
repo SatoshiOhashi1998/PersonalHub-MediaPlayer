@@ -17,6 +17,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   const detectedLiveRef = useRef(false)
   const liveDetectionKnownRef = useRef(false)
   const liveClockRef = useRef(null)
+  const refreshPlaybackInfoRef = useRef(null)
 
   const [ready, setReady] = useState(false)
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
@@ -97,6 +98,9 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
               if (event.data === YT.PlayerState.ENDED) {
                 handleEndedRef.current?.()
               }
+
+              // 再生・一時停止の切り替わり時にも判定を更新する。
+              refreshPlaybackInfoRef.current?.()
             },
           },
         })
@@ -130,6 +134,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       detectedLiveRef.current = false
       liveDetectionKnownRef.current = false
       liveClockRef.current = null
+      refreshPlaybackInfoRef.current = null
       setPlaybackInfo({ currentTime: 0, isLive: false, isLiveKnown: false, mediaId: media.id })
       return undefined
     }
@@ -196,11 +201,17 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       })
     }
 
+    refreshPlaybackInfoRef.current = updatePlaybackInfo
     updatePlaybackInfo()
     const intervalId = window.setInterval(updatePlaybackInfo, 1000)
 
-    return () => window.clearInterval(intervalId)
-  }, [ready, setPlaybackInfo])
+    return () => {
+      window.clearInterval(intervalId)
+      if (refreshPlaybackInfoRef.current === updatePlaybackInfo) {
+        refreshPlaybackInfoRef.current = null
+      }
+    }
+  }, [ready, media.id, setPlaybackInfo])
 
   const toggleFullscreen = async () => {
     if (!document.fullscreenElement) {
