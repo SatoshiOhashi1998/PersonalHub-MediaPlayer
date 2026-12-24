@@ -15,6 +15,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   const handleEndedRef = useRef(null)
   const previousDurationRef = useRef(null)
   const detectedLiveRef = useRef(false)
+  const liveClockRef = useRef(null)
 
   const [ready, setReady] = useState(false)
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
@@ -120,11 +121,13 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   }, [media.id])
 
   // ライブ配信では getDuration() が配信経過に合わせて増加する。
-  // 通常動画の duration は固定なので、その増加を使ってライブを判定する。
+  // ライブ判定後はプレイヤーAPIの値が一時的に停滞しても、
+  // performance.now() を使った経過時計で表示が止まらないようにする。
   useEffect(() => {
     if (!ready) {
       previousDurationRef.current = null
       detectedLiveRef.current = false
+      liveClockRef.current = null
       setPlaybackInfo({ currentTime: 0, isLive: false })
       return undefined
     }
@@ -133,7 +136,9 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       const adapter = adapterRef.current
       if (!adapter) return
 
-      const duration = adapter.getDuration?.() || 0
+      const now = performance.now()
+      const duration = Number(adapter.getDuration?.()) || 0
+
       if (duration > 0) {
         const previousDuration = previousDurationRef.current
 
@@ -149,9 +154,32 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       }
 
       const isLive = detectedLiveRef.current
-      const currentTime = isLive
-        ? adapter.getLiveElapsedTime?.()
-        : adapter.getCurrentTime?.()
+      let currentTime
+
+      if (isLive) {
+        if (!liveClockRef.current) {
+          liveClockRef.current = {
+            baseTime: duration,
+            startedAt: now,
+          }
+        }
+
+        // プレイヤーAPIの経過時間とローカル時計のうち、大きい方を採用する。
+        // APIの値が一時的に更新されなくても、次の実行時に遅れを取り戻せる。
+        const fallbackTime =
+          liveClockRef.current.baseTime +
+          (now - liveClockRef.current.startedAt) / 1000
+        currentTime = Math.max(duration, fallbackTime)
+
+        if (duration > fallbackTime) {
+          liveClockRef.current = {
+            baseTime: duration,
+            startedAt: now,
+          }
+        }
+      } else {
+        currentTime = adapter.getCurrentTime?.()
+      }
 
       setPlaybackInfo({
         isLive,
