@@ -24,9 +24,7 @@ export default function Header() {
   }, [searchParams])
 
   useEffect(() => {
-    if (showSettings) {
-      firstSearchTypeRef.current?.focus()
-    }
+    if (showSettings) firstSearchTypeRef.current?.focus()
   }, [showSettings])
 
   useEffect(() => {
@@ -35,7 +33,6 @@ export default function Header() {
         setShowSettings(false)
       }
     }
-
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
@@ -43,13 +40,10 @@ export default function Header() {
   const handleSearch = (event) => {
     event.preventDefault()
     const params = new URLSearchParams()
-
     if (input) params.set('q', input)
     if (searchType && searchType !== 'default') params.set('search_type', searchType)
-
     const currentDirpath = searchParams.get('dirpath')
     if (currentDirpath && searchType !== 'youtube') params.set('dirpath', currentDirpath)
-
     const queryString = params.toString()
     navigate(queryString ? `/?${queryString}` : '/')
     setShowSettings(false)
@@ -57,10 +51,7 @@ export default function Header() {
 
   return (
     <header className="app-header">
-      <button className="app-logo" onClick={() => navigate('/')}>
-        MyTube
-      </button>
-
+      <button className="app-logo" onClick={() => navigate('/')}>MyTube</button>
       <form className="search-form" onSubmit={handleSearch}>
         <input
           type="text"
@@ -69,18 +60,13 @@ export default function Header() {
           placeholder="検索"
           className="search-input"
         />
-
         <button
           type="button"
           onClick={() => setShowSettings((value) => !value)}
           title="詳細設定"
           className={`search-settings-button ${showSettings ? 'active' : ''}`}
-        >
-          ⚙️
-        </button>
-
+        >⚙️</button>
         <button type="submit" className="search-submit-button">🔍</button>
-
         {showSettings && (
           <div ref={settingsRef} className="search-settings">
             <div className="search-settings-title">検索対象</div>
@@ -100,8 +86,6 @@ export default function Header() {
           </div>
         )}
       </form>
-
-      <button className="playlists-nav-button" onClick={() => navigate('/playlists')}>プレイリスト</button>
       <div className="header-spacer" />
     </header>
   )
