@@ -35,7 +35,7 @@ export default function CommentSection({
             ))}
           </div>
           <div className="comment-toolbar-actions">
-            {controller.sourceFilter !== 'local' && (
+            {controller.sourceFilter !== 'local' && controller.canFetchYouTubeComments && (
               <label className="comment-sort">
                 <span>YouTubeの並び順</span>
                 <select
@@ -47,7 +47,7 @@ export default function CommentSection({
                 </select>
               </label>
             )}
-            {controller.sourceFilter !== 'local' && (
+            {controller.sourceFilter !== 'local' && controller.canFetchYouTubeComments && (
               <button
                 type="button"
                 className="comment-fetch-button"
@@ -89,7 +89,7 @@ export default function CommentSection({
         onToggleReplies={controller.toggleReplies}
       />
 
-      {controller.isYouTube && controller.sourceFilter !== 'local' && controller.youtubeLoaded && controller.hasMore && (
+      {controller.isYouTube && controller.canFetchYouTubeComments && controller.sourceFilter !== 'local' && controller.youtubeLoaded && controller.hasMore && (
         <div className="comment-load-more">
           <button type="button" onClick={controller.loadMore} disabled={controller.loadingMore}>
             {controller.loadingMore ? '読み込み中...' : 'YouTubeコメントをさらに読み込む'}
