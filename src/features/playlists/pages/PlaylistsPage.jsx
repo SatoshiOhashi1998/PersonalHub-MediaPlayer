@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { mediaApi } from '../../../services/api/mediaApi.js'
 import { usePlaybackStore } from '../../../stores/playbackStore.js'
 import { useQueueStore } from '../../../stores/queueStore.js'
@@ -15,6 +15,7 @@ const sortPlaylistsByUpdatedAt = (items) => [...items].sort((a, b) => {
 
 export default function PlaylistsPage() {
   const navigate = useNavigate()
+  const { playlistId } = useParams()
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
   const clearQueue = useQueueStore((state) => state.clearQueue)
   const startPlaylist = usePlaylistPlaybackStore((state) => state.startPlaylist)
@@ -35,28 +36,49 @@ export default function PlaylistsPage() {
       ? preferredId
       : data[0]?.id ?? null
     setSelectedId(nextId)
+    window.dispatchEvent(new Event('media-playlists-updated'))
     if (nextId) {
-      const detail = await mediaApi.getPlaylist(nextId)
-      setPlaylist(detail)
-      setName(detail.name)
+      navigate(`/playlists/${nextId}`)
     } else {
       setPlaylist(null)
       setName('')
+      navigate('/playlists')
     }
   }
 
   useEffect(() => {
-    mediaApi.getPlaylists().then(async (items) => {
-      const data = sortPlaylistsByUpdatedAt(items)
-      setPlaylists(data)
-      if (data.length) {
-        const detail = await mediaApi.getPlaylist(data[0].id)
-        setSelectedId(data[0].id)
+    mediaApi.getPlaylists()
+      .then((items) => {
+        const data = sortPlaylistsByUpdatedAt(items)
+        setPlaylists(data)
+        if (!playlistId && data.length) {
+          navigate(`/playlists/${data[0].id}`, { replace: true })
+        }
+      })
+      .catch((err) => setError(err.message || 'プレイリストを読み込めませんでした'))
+  }, [])
+
+  useEffect(() => {
+    if (!playlistId) {
+      setSelectedId(null)
+      setPlaylist(null)
+      setName('')
+      return
+    }
+
+    let active = true
+    setSelectedId(playlistId)
+    mediaApi.getPlaylist(playlistId)
+      .then((detail) => {
+        if (!active) return
         setPlaylist(detail)
         setName(detail.name)
-      }
-    }).catch((err) => setError(err.message || 'プレイリストを読み込めませんでした'))
-  }, [])
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'プレイリストを読み込めませんでした')
+      })
+    return () => { active = false }
+  }, [playlistId])
 
   const refreshSelected = async () => {
     if (!selectedId) return
@@ -115,6 +137,7 @@ export default function PlaylistsPage() {
     try {
       const updated = await mediaApi.addPlaylistItem(playlist.id, media)
       setPlaylist(updated)
+      window.dispatchEvent(new Event('media-playlists-updated'))
       setPlaylists((current) => current.map((item) => item.id === updated.id
         ? { ...item, item_count: updated.item_count }
         : item))
@@ -173,14 +196,7 @@ export default function PlaylistsPage() {
           <h2>マイプレイリスト</h2>
           {playlists.length === 0 && <p className="playlist-muted">プレイリストがありません</p>}
           {playlists.map((item) => (
-            <button key={item.id} className={selectedId === item.id ? 'selected' : ''} onClick={async () => {
-              setSelectedId(item.id)
-              try {
-                const detail = await mediaApi.getPlaylist(item.id)
-                setPlaylist(detail)
-                setName(detail.name)
-              } catch (err) { setError(err.message) }
-            }}>
+            <button key={item.id} className={String(selectedId) === String(item.id) ? 'selected' : ''} onClick={() => navigate(`/playlists/${item.id}`)}>
               <span>{item.name}</span><small>{item.item_count} 件</small>
             </button>
           ))}
