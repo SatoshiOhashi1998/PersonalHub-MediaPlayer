@@ -40,6 +40,8 @@ export default function WatchPage() {
     mediaId || currentMedia?.id,
     mediaType,
     mediaType !== 'youtube' || mediaReady,
+    playbackInfo.isLive,
+    playbackInfo.isLiveKnown,
   )
 
   useEffect(() => {
