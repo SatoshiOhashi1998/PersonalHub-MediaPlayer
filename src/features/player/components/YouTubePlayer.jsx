@@ -14,6 +14,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   const adapterRef = useRef(null)
   const handleEndedRef = useRef(null)
   const previousDurationRef = useRef(null)
+  const durationStableSinceRef = useRef(null)
   const detectedLiveRef = useRef(false)
   const liveDetectionKnownRef = useRef(false)
   const liveClockRef = useRef(null)
@@ -131,6 +132,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   useEffect(() => {
     if (!ready) {
       previousDurationRef.current = null
+      durationStableSinceRef.current = null
       detectedLiveRef.current = false
       liveDetectionKnownRef.current = false
       liveClockRef.current = null
@@ -147,20 +149,29 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       const duration = Number(adapter.getDuration?.()) || 0
       if (duration > 0) {
         const previousDuration = previousDurationRef.current
-        if (previousDuration !== null) {
-          liveDetectionKnownRef.current = true
-        }
 
-        // 初回のメタデータ読み込みによる 0 → duration の変化は判定に使わない。
-        if (
-          previousDuration !== null &&
-          duration > previousDuration + 0.5
-        ) {
+        if (previousDuration === null) {
+          durationStableSinceRef.current = now
+        } else if (duration > previousDuration + 0.5) {
+          // LIVE配信では getDuration() が配信経過に合わせて増加する。
           detectedLiveRef.current = true
+          durationStableSinceRef.current = null
+        } else if (Math.abs(duration - previousDuration) > 0.25) {
+          durationStableSinceRef.current = now
         }
 
         previousDurationRef.current = duration
       }
+
+      // duration が一定というだけで即座に通常動画と判定すると、
+      // メタデータ取得直後にLIVEコメント取得が始まってしまう。
+      // 再生中に一定時間変化しなかった場合に限り通常動画と判定する。
+      const isPlaying = adapter.isPlaying?.() === true
+      const durationWasStable =
+        durationStableSinceRef.current !== null &&
+        now - durationStableSinceRef.current >= 12000
+      liveDetectionKnownRef.current =
+        detectedLiveRef.current || (isPlaying && durationWasStable)
 
       const isLive = detectedLiveRef.current
       const isLiveKnown = liveDetectionKnownRef.current
