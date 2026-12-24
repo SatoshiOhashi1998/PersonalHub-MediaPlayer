@@ -18,6 +18,7 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
 
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
+  const setPlaybackInfo = usePlaybackStore((state) => state.setPlaybackInfo)
 
   const controller = usePlayerController({
     adapterRef,
@@ -115,6 +116,36 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
       setReady(false)
     }
   }, [media.id])
+
+  // 通常動画は再生位置、ライブ配信は配信開始からの経過時間を共有する。
+  useEffect(() => {
+    if (!ready) {
+      setPlaybackInfo({ currentTime: 0, isLive: false })
+      return undefined
+    }
+
+    const updatePlaybackInfo = () => {
+      const adapter = adapterRef.current
+      if (!adapter) return
+
+      const isLive = adapter.isLiveContent?.() === true
+      const currentTime = isLive
+        ? adapter.getLiveElapsedTime?.()
+        : adapter.getCurrentTime?.()
+
+      setPlaybackInfo({
+        isLive,
+        currentTime: Number.isFinite(Number(currentTime))
+          ? Math.max(Number(currentTime), 0)
+          : 0,
+      })
+    }
+
+    updatePlaybackInfo()
+    const intervalId = window.setInterval(updatePlaybackInfo, 1000)
+
+    return () => window.clearInterval(intervalId)
+  }, [ready, setPlaybackInfo])
 
   const toggleFullscreen = async () => {
     if (!document.fullscreenElement) {
