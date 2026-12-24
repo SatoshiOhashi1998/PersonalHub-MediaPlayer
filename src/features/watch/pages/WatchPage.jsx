@@ -36,16 +36,15 @@ export default function WatchPage() {
   const clearPlaylistPlayback = usePlaylistPlaybackStore((state) => state.clearPlaylist)
 
   const { currentMedia, loading: mediaLoading, error: mediaError, ready: mediaReady } = useWatchMedia(mediaId, mediaType)
-  const playbackInfoMatchesMedia =
-    playbackInfo.isLiveKnown && String(playbackInfo.mediaId) === String(mediaId)
-  const isLive = playbackInfoMatchesMedia && playbackInfo.isLive
+  const isLiveKnown = typeof currentMedia?.live_status === 'boolean'
+  const isLive = currentMedia?.live_status === true
 
   const comments = useComments(
     mediaId || currentMedia?.id,
     mediaType,
     mediaType !== 'youtube' || mediaReady,
     isLive,
-    playbackInfoMatchesMedia,
+    isLiveKnown,
   )
 
   useEffect(() => {
