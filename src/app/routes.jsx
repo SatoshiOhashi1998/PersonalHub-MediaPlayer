@@ -8,7 +8,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/watch" element={<WatchPage />} />
-      <Route path="/playlists" element={<PlaylistsPage />} />
+      <Route path="/playlists/:playlistId?" element={<PlaylistsPage />} />
     </Routes>
   )
 }
