@@ -150,6 +150,7 @@ export default function PlaylistsPage() {
     try {
       const updated = await mediaApi.removePlaylistItem(playlist.id, item.playlist_item_id)
       setPlaylist(updated)
+      window.dispatchEvent(new Event('media-playlists-updated'))
     } catch (err) {
       setError(err.message || '削除に失敗しました')
     }
@@ -192,15 +193,6 @@ export default function PlaylistsPage() {
       </div>
       {error && <p className="playlist-error">{error}</p>}
       <div className="playlists-layout">
-        <aside className="playlist-sidebar">
-          <h2>マイプレイリスト</h2>
-          {playlists.length === 0 && <p className="playlist-muted">プレイリストがありません</p>}
-          {playlists.map((item) => (
-            <button key={item.id} className={String(selectedId) === String(item.id) ? 'selected' : ''} onClick={() => navigate(`/playlists/${item.id}`)}>
-              <span>{item.name}</span><small>{item.item_count} 件</small>
-            </button>
-          ))}
-        </aside>
         <section className="playlist-main">
           {!playlist ? <p className="playlist-muted">プレイリストを作成してください。</p> : <>
             <div className="playlist-title-row">
