@@ -25,8 +25,12 @@ export default function MiniPlayerControls({
         {isPlaying ? '❚❚' : '▶'}
       </button>
 
-      <button onClick={handleWatch}>
-        ↗ WatchPage
+      <button
+        onClick={handleWatch}
+        aria-label="視聴ページを開く"
+        title="視聴ページを開く"
+      >
+        ↗
       </button>
 
       <button
