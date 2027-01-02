@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePlaybackStore } from '../../../stores/playbackStore.js'
+import { watchLaterApi } from '../../../services/api/watchLaterApi.js'
 import { createYouTubeAdapter, loadYouTubeIframeApi } from '../adapters/YouTubeAdapter.js'
 import { usePlayerController } from '../hooks/usePlayerController.js'
 import PlaybackControls from './PlaybackControls.jsx'
@@ -20,6 +21,8 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
 
   const [ready, setReady] = useState(false)
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
+  const [isAddingToWatchLater, setIsAddingToWatchLater] = useState(false)
+  const [watchLaterMessage, setWatchLaterMessage] = useState('')
 
   const setCurrentMedia = usePlaybackStore((state) => state.setCurrentMedia)
   const setPlaybackInfo = usePlaybackStore((state) => state.setPlaybackInfo)
@@ -46,6 +49,31 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
   useEffect(() => {
     setCurrentMedia(media)
   }, [media, setCurrentMedia])
+
+  useEffect(() => {
+    setWatchLaterMessage('')
+  }, [media.id])
+
+  const addToWatchLater = async () => {
+    if (isAddingToWatchLater) return
+    setIsAddingToWatchLater(true)
+    setWatchLaterMessage('')
+    try {
+      const result = await watchLaterApi.addVideo(media)
+      setWatchLaterMessage(
+        result?.inserted === 0
+          ? 'あとでみるに追加済みです'
+          : 'あとでみるに追加しました',
+      )
+    } catch (error) {
+      console.error('あとでみるへの追加に失敗しました:', error)
+      setWatchLaterMessage(
+        error.response?.data?.error || 'あとでみるへの追加に失敗しました',
+      )
+    } finally {
+      setIsAddingToWatchLater(false)
+    }
+  }
 
   // 常に最新の handleEnded を保持する
   useEffect(() => {
@@ -222,12 +250,28 @@ export default function YouTubePlayer({ media, mode = 'watch' }) {
         <h3>YouTube再生中: {media.filetitle}</h3>
 
         <div className="youtube-player-actions">
-          {mode === 'watch' && <YouTubePlaylistControl media={media} />}
+          {mode === 'watch' && (
+            <>
+              <YouTubePlaylistControl media={media} />
+              <button
+                type="button"
+                onClick={addToWatchLater}
+                disabled={isAddingToWatchLater}
+              >
+                {isAddingToWatchLater ? '追加中...' : '＋ あとでみる'}
+              </button>
+            </>
+          )}
           <button onClick={() => setIsDownloadOpen(true)}>
             📥 ダウンロード
           </button>
         </div>
       </div>
+      {mode === 'watch' && watchLaterMessage && (
+        <p className="youtube-watch-later-message" role="status" aria-live="polite">
+          {watchLaterMessage}
+        </p>
+      )}
 
       <div
         className={
