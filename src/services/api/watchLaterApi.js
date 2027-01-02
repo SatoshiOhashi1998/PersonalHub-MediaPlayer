@@ -11,7 +11,7 @@ export const watchLaterApi = {
       {
         videoId,
         title: media.filetitle || media.title || videoId,
-        channelName: media.channelName || media.channel_name || media.channelTitle || '',
+        channelName: media.channelName || media.channel_name || media.channelTitle || media.channel_title || '',
         thumbnailUrl: media.thumbnail || media.thumbnail_url || '',
         videoUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
       },
