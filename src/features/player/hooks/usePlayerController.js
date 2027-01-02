@@ -82,11 +82,13 @@ export function usePlayerController({
 
   const skipRestore = Boolean(searchParams.get('t'))
 
+  // Playlist playback is a continuous listening/watching session. Do not
+  // restore or overwrite the standalone media resume position in this mode.
   usePlaybackPersistence({
     adapterRef,
     ready,
     mediaId: currentMediaId,
-    storagePrefix: enablePersistence ? storagePrefix : null,
+    storagePrefix: enablePersistence && !requestedPlaylistId ? storagePrefix : null,
     skipRestore,
   })
 
